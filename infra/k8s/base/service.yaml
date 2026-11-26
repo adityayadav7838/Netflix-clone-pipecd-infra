@@ -3,10 +3,9 @@ kind: Service
 metadata:
   name: netflix-clone
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: netflix-clone
   ports:
     - port: 80
       targetPort: 80
-      nodePort: 30080

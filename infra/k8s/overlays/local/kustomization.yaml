@@ -7,6 +7,6 @@ resources:
   - ../../base
 
 images:
-  - name: netflix-clone
-    newName: netflix-clone
-    newTag: local
+  - name: aditya9811/netflix-clone
+    newName: aditya9811/netflix-clone
+    newTag: latest

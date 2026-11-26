@@ -1,34 +1,48 @@
 #!/usr/bin/env bash
 # build-and-load.sh
-# Builds the Netflix Clone Docker image and loads it into a kind cluster.
+# Builds the Netflix Clone Docker image and pushes it to DockerHub.
 #
 # The TMDB API key is NO LONGER a build argument — it is injected at runtime
 # via a Kubernetes Secret. See infra/k8s/base/secret.yaml for instructions.
 #
 # Usage:
-#   ./infra/scripts/build-and-load.sh [--cluster-name <kind_cluster>]
+#   ./infra/scripts/build-and-load.sh \
+#     --dockerhub-username <username> \
+#     --dockerhub-password <token> \
+#     [--cluster-name <kind_cluster>]
 #
 # Flags:
-#   --cluster-name  Name of the kind cluster to load the image into (default: kind)
+#   --dockerhub-username  DockerHub username (required)
+#   --dockerhub-password  DockerHub access token or password (required)
+#   --cluster-name        Unused; kept for backwards compatibility
 #
-# Requirements: 2.1, 2.2, 2.3, 2.4
+# Requirements: 2.1, 2.5
 
 set -euo pipefail
 
 # ── Defaults ────────────────────────────────────────────────────────────────
+DOCKERHUB_USERNAME=""
+DOCKERHUB_PASSWORD=""
 CLUSTER_NAME="kind"
-IMAGE_TAG="netflix-clone:local"
 DOCKERFILE_CONTEXT="Application-Code"
 
 # ── Argument parsing ─────────────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --dockerhub-username)
+      DOCKERHUB_USERNAME="${2:-}"
+      shift 2
+      ;;
+    --dockerhub-password)
+      DOCKERHUB_PASSWORD="${2:-}"
+      shift 2
+      ;;
     --cluster-name)
       CLUSTER_NAME="${2:-}"
       shift 2
       ;;
     --help|-h)
-      sed -n '2,16p' "$0" | sed 's/^# \?//'
+      sed -n '2,20p' "$0" | sed 's/^# \?//'
       exit 0
       ;;
     *)
@@ -39,13 +53,24 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# ── Validate credentials ─────────────────────────────────────────────────────
+if [[ -z "${DOCKERHUB_USERNAME}" ]]; then
+  echo "Error: --dockerhub-username is required." >&2
+  echo "Run with --help for usage." >&2
+  exit 1
+fi
+
+if [[ -z "${DOCKERHUB_PASSWORD}" ]]; then
+  echo "Error: --dockerhub-password is required." >&2
+  echo "Run with --help for usage." >&2
+  exit 1
+fi
+
 # ── Validate dependencies ────────────────────────────────────────────────────
-for cmd in docker kind; do
-  if ! command -v "$cmd" &>/dev/null; then
-    echo "Error: '$cmd' is not installed or not in PATH." >&2
-    exit 1
-  fi
-done
+if ! command -v docker &>/dev/null; then
+  echo "Error: 'docker' is not installed or not in PATH." >&2
+  exit 1
+fi
 
 if [[ ! -f "${DOCKERFILE_CONTEXT}/Dockerfile" ]]; then
   echo "Error: Dockerfile not found at ${DOCKERFILE_CONTEXT}/Dockerfile" >&2
@@ -53,22 +78,43 @@ if [[ ! -f "${DOCKERFILE_CONTEXT}/Dockerfile" ]]; then
   exit 1
 fi
 
+# ── Derive image tags ────────────────────────────────────────────────────────
+GIT_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")"
+IMAGE_BASE="${DOCKERHUB_USERNAME}/netflix-clone"
+IMAGE_LATEST="${IMAGE_BASE}:latest"
+IMAGE_SHA="${IMAGE_BASE}:${GIT_SHA}"
+
 # ── Build ────────────────────────────────────────────────────────────────────
-echo "==> Building image: ${IMAGE_TAG}"
+echo "==> Building image: ${IMAGE_LATEST}"
 echo "    (TMDB API key injected at runtime via Kubernetes Secret — not needed here)"
 
 docker build \
-  -t "${IMAGE_TAG}" \
+  -t "${IMAGE_LATEST}" \
+  -t "${IMAGE_SHA}" \
   "${DOCKERFILE_CONTEXT}"
 
-# ── Load into kind ───────────────────────────────────────────────────────────
-echo "==> Loading image into kind cluster: ${CLUSTER_NAME}"
+# ── Login ────────────────────────────────────────────────────────────────────
+echo "==> Logging in to DockerHub as ${DOCKERHUB_USERNAME}"
 
-kind load docker-image "${IMAGE_TAG}" --name "${CLUSTER_NAME}"
+echo "${DOCKERHUB_PASSWORD}" | docker login \
+  --username "${DOCKERHUB_USERNAME}" \
+  --password-stdin
 
-echo "==> Done. Image '${IMAGE_TAG}' is available in cluster '${CLUSTER_NAME}'."
+# ── Push ─────────────────────────────────────────────────────────────────────
+echo "==> Pushing ${IMAGE_LATEST}"
+docker push "${IMAGE_LATEST}"
+
+echo "==> Pushing ${IMAGE_SHA}"
+docker push "${IMAGE_SHA}"
+
 echo ""
-echo "    Next: apply your API key secret to the cluster:"
-echo "    kubectl create secret generic tmdb-api-key \\"
-echo "      --from-literal=TMDB_V3_API_KEY=<your-key> \\"
-echo "      -n netflix-clone --dry-run=client -o yaml | kubectl apply -f -"
+echo "==> Done. Pushed:"
+echo "    ${IMAGE_LATEST}"
+echo "    ${IMAGE_SHA}"
+echo ""
+echo "    Next: ensure the dockerhub-credentials imagePullSecret exists in the cluster:"
+echo "    kubectl create secret docker-registry dockerhub-credentials \\"
+echo "      --docker-username=${DOCKERHUB_USERNAME} \\"
+echo "      --docker-password=<token> \\"
+echo "      --docker-email=<email> \\"
+echo "      -n netflix-clone"

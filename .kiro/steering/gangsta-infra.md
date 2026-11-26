@@ -13,13 +13,7 @@ These laws are non-negotiable. Every AI agent operating in this repository MUST 
 
 The requirements at `.kiro/specs/netflix-clone-pipecd-infra/requirements.md` and the design at `.kiro/specs/netflix-clone-pipecd-infra/design.md` are the ground truth. No implementation may contradict them. If a conflict arises between an instruction in chat and the spec, the spec wins. Flag the conflict to the user before proceeding.
 
-### Law 2 — Rule of Truth
-
-Do not invent facts, assume provider behavior, or hallucinate Terraform resource arguments. If something is unknown, say so. Run `terraform validate` and `kubectl kustomize` to confirm correctness — never rely on memory alone.
-
-### Law 3 — Rule of Availability
-
-Every artifact produced MUST be immediately usable by a developer with a working `kind` cluster and `kubectl` context. No step may require external cloud credentials, private registries, or non-public tools beyond those listed in the Glossary.
+cluster and `kubectl` context. No step may require external cloud credentials, private registries, or non-public tools beyond those listed in the Glossary.
 
 ---
 
@@ -34,7 +28,13 @@ The Gangsta Heist pipeline structures all infra work into six phases. Use this m
 | 3 | **Sit-Down** | Review and agree on design: confirm design.md decisions (module hierarchy, overlay strategy, pipeline stages) before writing HCL or YAML |
 | 4 | **Resource Development** | Write Terraform modules, Kubernetes manifests, Kustomize overlays, and `.pipe.yaml` — following the directory layout in design.md |
 | 5 | **Execution** | Apply infrastructure: `terraform apply`, `kubectl kustomize`, commit manifest changes to trigger PipeCD sync, approve `WAIT_APPROVAL` stage |
-| 6 | **Delivery** | Verify the running state: `kubectl get pods -n netflix-clone`, confirm NodePort `30080` is accessible, confirm PipeCD deployment status is `SUCCESS` |
+| 6 | **Delivery** | Verify the running state: `kubectl get pods -n netflix-clone`, confirm NodePort `30080` is accessible, confirm PipeCD deployment status is ### Law 2 — Rule of Truth
+
+Do not invent facts, assume provider behavior, or hallucinate Terraform resource arguments. If something is unknown, say so. Run `terraform validate` and `kubectl kustomize` to confirm correctness — never rely on memory alone.
+
+### Law 3 — Rule of Availability
+
+Every artifact produced MUST be immediately usable by a developer with a working `kind` `SUCCESS` |
 
 ---
 

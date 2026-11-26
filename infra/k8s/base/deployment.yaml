@@ -14,10 +14,12 @@ spec:
       labels:
         app: netflix-clone
     spec:
+      imagePullSecrets:
+        - name: dockerhub-credentials
       containers:
         - name: netflix-clone
-          image: netflix-clone:local
-          imagePullPolicy: Never
+          image: aditya9811/netflix-clone:latest
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
           env:
@@ -26,3 +28,23 @@ spec:
                 secretKeyRef:
                   name: tmdb-api-key
                   key: TMDB_V3_API_KEY
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10

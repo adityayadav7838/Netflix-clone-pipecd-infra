@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiro Netflix-Clone GitOps & Infra Architecture Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* =========================================================================
+       1. THEME MODE VARIABLES: DEFAULT, DARK, AND LIGHT
+       ========================================================================= */
+
+    /* DEFAULT THEME (Midnight Navy Blueprint) */
+    :root {
+      --bg-canvas: #070b14;
+      --grid-line: rgba(51, 65, 85, 0.18);
+      --bg-panel: rgba(13, 19, 34, 0.94);
+      --bg-panel-solid: #0d1322;
+      --bg-card: rgba(15, 23, 42, 0.96);
+      --bg-inset: rgba(7, 11, 20, 0.88);
+      --bg-control: #1b2640;
+      --bg-control-hover: #263559;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --edge-default: #64748b;
+      --label-bg: #0d1322;
+      --label-text: #cbd5e1;
+      --card-shadow: 0 6px 16px -4px rgba(2, 6, 23, 0.55);
+    }
+
+    /* DARK THEME (Pure Pitch Black / High-Contrast Obsidian) */
+    [data-theme="dark"] {
+      --bg-canvas: #000000;
+      --grid-line: rgba(63, 63, 70, 0.30);
+      --bg-panel: rgba(9, 9, 11, 0.96);
+      --bg-panel-solid: #09090b;
+      --bg-card: rgba(18, 18, 21, 0.98);
+      --bg-inset: #000000;
+      --bg-control: #18181b;
+      --bg-control-hover: #27272a;
+      --border-subtle: #27272a;
+      --border-strong: #3f3f46;
+      --text-primary: #ffffff;
+      --text-secondary: #e4e4e7;
+      --text-muted: #a1a1aa;
+      --edge-default: #71717a;
+      --label-bg: #09090b;
+      --label-text: #f4f4f5;
+      --card-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.85);
+    }
+
+    /* LIGHT THEME (Clean Crisp Daylight Slate) */
+    [data-theme="light"] {
+      --bg-canvas: #f8fafc;
+      --grid-line: rgba(148, 163, 184, 0.28);
+      --bg-panel: rgba(255, 255, 255, 0.95);
+      --bg-panel-solid: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.98);
+      --bg-inset: #f1f5f9;
+      --bg-control: #e2e8f0;
+      --bg-control-hover: #cbd5e1;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --edge-default: #64748b;
+      --label-bg: #ffffff;
+      --label-text: #1e293b;
+      --card-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================================================
+       2. GLOBAL BASE & SEMANTIC SURFACE CLASSES
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow: hidden;
+      user-select: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .grid-bg {
+      background-size: 32px 32px;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    }
+
+    .theme-panel {
+      background-color: var(--bg-panel);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-panel-solid {
+      background-color: var(--bg-panel-solid);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-inset {
+      background-color: var(--bg-inset);
+      border-color: var(--border-subtle);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-control {
+      background-color: var(--bg-control);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-control:hover {
+      background-color: var(--bg-control-hover);
+    }
+
+    .theme-text-primary { color: var(--text-primary); }
+    .theme-text-secondary { color: var(--text-secondary); }
+    .theme-text-muted { color: var(--text-muted); }
+
+    /* Theme Switcher Pill Styling */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .theme-switcher button {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-switcher button:hover {
+      color: var(--text-primary);
+    }
+
+    .theme-switcher button.active-theme-btn {
+      background-color: var(--bg-control);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Node Cards */
+    .node-card {
+      background-color: var(--bg-card);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* High-Contrast Light Mode Accent Adjustments */
+    [data-theme="light"] .accent-sky-title     { color: #0369a1 !important; }
+    [data-theme="light"] .accent-cyan-title    { color: #0e7490 !important; }
+    [data-theme="light"] .accent-amber-title   { color: #b45309 !important; }
+    [data-theme="light"] .accent-emerald-title { color: #047857 !important; }
+    [data-theme="light"] .accent-teal-title    { color: #0f766e !important; }
+    [data-theme="light"] .accent-blue-title    { color: #1d4ed8 !important; }
+    [data-theme="light"] .accent-fuchsia-title { color: #a21caf !important; }
+    [data-theme="light"] .accent-indigo-title  { color: #4338ca !important; }
+    [data-theme="light"] .accent-purple-title  { color: #7e22ce !important; }
+
+    [data-theme="light"] .subgraph-badge {
+      background-color: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="light"] .flow-pill-amber   { background-color: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
+    [data-theme="light"] .flow-pill-cyan    { background-color: #cffafe !important; border-color: #06b6d4 !important; color: #155e75 !important; }
+    [data-theme="light"] .flow-pill-emerald { background-color: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; }
+    [data-theme="light"] .flow-pill-fuchsia { background-color: #fae8ff !important; border-color: #d946ef !important; color: #86198f !important; }
+
+    [data-theme="light"] .glue-emerald { background-color: #ecfdf5 !important; border-color: #6ee7b7 !important; }
+    [data-theme="light"] .glue-fuchsia { background-color: #fdf4ff !important; border-color: #f0abfc !important; }
+
+    [data-theme="light"] .code-snippet {
+      color: #047857 !important;
+      font-weight: 500;
+    }
+
+    /* Animated edge flow */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+
+    .edge-animated {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    .edge-transition {
+      transition: opacity 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-panel-solid);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP NAVIGATION, FLOW CONTROLS & THEME SWITCHER -->
+  <header class="z-30 theme-panel backdrop-blur-md border-b px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+    <div class="flex items-center gap-3">
+      <!-- <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-purple-600 to-cyan-500 flex items-center justify-center shadow-md shadow-purple-500/20 shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div> -->
+      <div class="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0 bg-black/40">
+              <img src="logo192.png" alt="Netflix Logo" class="w-full h-full object-contain" />
+      </div>
+
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight theme-text-primary">Kiro Netflix-Clone GitOps Architecture</h1>
+          <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono bg-purple-500/15 text-purple-300 accent-purple-title border border-purple-500/30">
+            kind + PipeCD + OpenTofu
+          </span>
+        </div>
+        <p class="text-xs theme-text-muted">Interactive Architecture Blueprint &bull; Click nodes to inspect or select a flow</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <!-- KEY FLOW SELECTOR PILLS -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="setFlow('all')" id="btn-flow-all"
+          class="flow-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border theme-control shadow-sm">
+          Show All
+        </button>
+
+        <button onclick="setFlow('flow1')" id="btn-flow-flow1"
+          class="flow-btn flow-pill-amber px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-amber-500/35 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>1. Bootstrap</span>
+        </button>
+
+        <button onclick="setFlow('flow2')" id="btn-flow-flow2"
+          class="flow-btn flow-pill-cyan px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-cyan-500/35 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span>2. Image Build</span>
+        </button>
+
+        <button onclick="setFlow('flow3')" id="btn-flow-flow3"
+          class="flow-btn flow-pill-emerald px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>3. GitOps Deploy</span>
+        </button>
+
+        <button onclick="setFlow('flow4')" id="btn-flow-flow4"
+          class="flow-btn flow-pill-fuchsia px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-fuchsia-500/35 bg-fuchsia-500/10 text-fuchsia-300 hover:bg-fuchsia-500/20 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+          <span>4. AI Governance</span>
+        </button>
+      </div>
+
+      <!-- THEME MODE SWITCHER (DEFAULT / DARK / LIGHT) -->
+      <div class="theme-switcher" role="group" aria-label="Theme Mode">
+        <button id="theme-btn-default" onclick="setTheme('default')" title="Midnight Navy Default Theme">Default</button>
+        <button id="theme-btn-dark" onclick="setTheme('dark')" title="Pure Pitch Black Dark Theme">Dark</button>
+        <button id="theme-btn-light" onclick="setTheme('light')" title="Clean Daylight Light Theme">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex relative overflow-hidden">
+
+    <!-- INTERACTIVE CANVAS AREA -->
+    <div id="viewport" class="flex-1 relative overflow-hidden grid-bg cursor-grab active:cursor-grabbing">
+
+      <!-- FLOATING CORE GLUE FILES CARD (TOP LEFT) -->
+      <div class="absolute top-3 left-3 z-20 max-w-xs sm:max-w-sm theme-panel backdrop-blur-md border rounded-xl p-3 shadow-xl pointer-events-auto">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-mono uppercase tracking-wider theme-text-muted font-semibold">Core Glue Files</span>
+          <button onclick="toggleLegend()" class="text-[11px] text-cyan-400 accent-cyan-title hover:underline font-medium" id="legend-toggle-btn">Hide</button>
+        </div>
+        <div id="legend-body" class="space-y-1.5 text-xs">
+          <div class="glue-emerald flex items-start gap-2 bg-emerald-950/40 border border-emerald-500/25 rounded-lg p-2 cursor-pointer hover:border-emerald-400/60 transition" onclick="selectNode('OVERLAY_LOCAL')">
+            <span class="text-emerald-400 accent-emerald-title font-mono font-bold">.pipe.yaml</span>
+            <span class="theme-text-secondary text-[11px] leading-tight">Tells PipeCD what to deploy, where, and in what Canary order.</span>
+          </div>
+          <div class="glue-fuchsia flex items-start gap-2 bg-fuchsia-950/40 border border-fuchsia-500/25 rounded-lg p-2 cursor-pointer hover:border-fuchsia-400/60 transition" onclick="selectNode('STEERING')">
+            <span class="text-fuchsia-400 accent-fuchsia-title font-mono font-bold">gangsta-infra.md</span>
+            <span class="theme-text-secondary text-[11px] leading-tight">Governs AI behavior with Omertà Laws &amp; Heist Pipeline phases.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP-BY-STEP WALKTHROUGH CONTROLLER (BOTTOM CENTER) -->
+      <div id="walkthrough-bar" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl theme-panel backdrop-blur-md border rounded-2xl p-3.5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="wt-badge" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase">FLOW</span>
+            <h3 id="wt-title" class="text-sm font-bold theme-text-primary">Flow Title</h3>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="wt-step-counter" class="text-xs font-mono theme-text-muted mr-1">Step 1 / 5</span>
+            <button onclick="prevStep()" class="px-2.5 py-1 rounded-lg theme-control text-xs font-semibold border transition">
+              &larr; Prev
+            </button>
+            <button onclick="toggleAutoPlay()" id="btn-autoplay" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+              Auto-Play
+            </button>
+            <button onclick="nextStep()" class="px-2.5 py-1 rounded-lg theme-control text-xs font-semibold border transition">
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+        <div class="theme-inset border rounded-xl p-2.5 flex items-start justify-between gap-3">
+          <div>
+            <div id="wt-step-heading" class="text-xs font-bold text-cyan-300 accent-cyan-title font-mono mb-0.5">Step Heading</div>
+            <p id="wt-step-desc" class="text-xs theme-text-secondary leading-relaxed">Step description goes here.</p>
+          </div>
+          <code id="wt-step-cmd" class="hidden sm:block shrink-0 px-2.5 py-1.5 rounded-lg theme-panel-solid border text-[11px] font-mono text-emerald-300 code-snippet max-w-[230px] overflow-x-auto">command</code>
+        </div>
+        <!-- Progress dots -->
+        <div id="wt-dots" class="flex items-center gap-1.5 mt-2.5 justify-center"></div>
+      </div>
+
+      <!-- ZOOM & PAN CONTROLS (BOTTOM LEFT) -->
+      <div class="absolute bottom-4 left-3 z-20 flex flex-col gap-1.5 theme-panel backdrop-blur-md border rounded-xl p-1.5 shadow-xl">
+        <button onclick="zoomBy(0.15)" title="Zoom In" class="w-8 h-8 rounded-lg hover:bg-slate-500/15 flex items-center justify-center theme-text-secondary font-bold text-base transition">+</button>
+        <button onclick="zoomBy(-0.15)" title="Zoom Out" class="w-8 h-8 rounded-lg hover:bg-slate-500/15 flex items-center justify-center theme-text-secondary font-bold text-base transition">&minus;</button>
+        <button onclick="fitToScreen()" title="Fit Diagram to Screen" class="w-8 h-8 rounded-lg hover:bg-slate-500/15 flex items-center justify-center theme-text-secondary transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+          </svg>
+        </button>
+        <div id="zoom-level" class="text-[10px] font-mono text-center theme-text-muted pt-0.5">100%</div>
+      </div>
+
+      <!-- TRANSFORMABLE DIAGRAM WORLD (1760 x 1140) -->
+      <div id="world" class="origin-top-left relative" style="width: 1760px; height: 1140px;">
+
+        <!-- SUBGRAPH CONTAINERS LAYER -->
+        <div id="subgraphs-layer" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- SVG EDGES & ARROWS LAYER -->
+        <svg id="edges-svg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1760 1140">
+          <defs>
+            <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-flow1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f59e0b" />
+            </marker>
+            <marker id="arrow-flow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#06b6d4" />
+            </marker>
+            <marker id="arrow-flow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10b981" />
+            </marker>
+            <marker id="arrow-flow4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d946ef" />
+            </marker>
+          </defs>
+          <g id="edges-group"></g>
+          <g id="edge-labels-group"></g>
+        </svg>
+
+        <!-- INTERACTIVE NODES LAYER -->
+        <div id="nodes-layer" class="absolute inset-0"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT INSPECTOR DRAWER -->
+    <aside id="inspector" class="w-80 sm:w-96 theme-panel-solid border-l flex flex-col z-20 shadow-2xl transition-all duration-300">
+      <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          <h2 class="text-xs font-mono uppercase tracking-wider font-bold theme-text-secondary">Architecture Inspector</h2>
+        </div>
+        <button onclick="resetInspector()" class="text-xs theme-text-muted hover:opacity-80 px-2 py-1 rounded theme-control border transition">Overview</button>
+      </div>
+
+      <div id="inspector-content" class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ARCHITECTURE DATA MODEL
+    // =========================================================================
+    const SUBGRAPHS = [
+      {
+        id: 'DEV',
+        title: '👨‍💻 Developer Machine',
+        x: 30, y: 40, w: 320, h: 375,
+        borderColor: 'border-sky-500/45',
+        bgColor: 'bg-sky-500/5',
+        badgeColor: 'text-sky-300 accent-sky-title bg-slate-900/90 border-sky-500/35',
+        flows: ['flow2', 'flow3']
+      },
+      {
+        id: 'BUILD',
+        title: '🐳 Build & Load',
+        x: 30, y: 445, w: 320, h: 225,
+        borderColor: 'border-cyan-500/45',
+        bgColor: 'bg-cyan-500/5',
+        badgeColor: 'text-cyan-300 accent-cyan-title bg-slate-900/90 border-cyan-500/35',
+        flows: ['flow2']
+      },
+      {
+        id: 'TF_APPLY',
+        title: '⚙️ Terraform / OpenTofu Apply',
+        x: 30, y: 700, w: 320, h: 390,
+        borderColor: 'border-amber-500/45',
+        bgColor: 'bg-amber-500/5',
+        badgeColor: 'text-amber-300 accent-amber-title bg-slate-900/90 border-amber-500/35',
+        flows: ['flow1']
+      },
+      {
+        id: 'REPO',
+        title: '📁 GitOps Repository',
+        x: 420, y: 40, w: 720, h: 630,
+        borderColor: 'border-indigo-500/45',
+        bgColor: 'bg-indigo-500/5',
+        badgeColor: 'text-indigo-300 accent-indigo-title bg-slate-900/90 border-indigo-500/35',
+        flows: ['flow1', 'flow3', 'flow4']
+      },
+      {
+        id: 'TERRAFORM',
+        title: 'infra/terraform/',
+        x: 440, y: 85, w: 330, h: 350,
+        borderColor: 'border-amber-500/35',
+        bgColor: 'bg-amber-500/5',
+        badgeColor: 'text-amber-300 accent-amber-title bg-slate-900/90 border-amber-500/35',
+        flows: ['flow1']
+      },
+      {
+        id: 'K8S',
+        title: 'infra/k8s/',
+        x: 790, y: 85, w: 330, h: 350,
+        borderColor: 'border-emerald-500/35',
+        bgColor: 'bg-emerald-500/5',
+        badgeColor: 'text-emerald-300 accent-emerald-title bg-slate-900/90 border-emerald-500/35',
+        flows: ['flow3']
+      },
+      {
+        id: 'KIRO',
+        title: '.kiro/',
+        x: 440, y: 460, w: 680, h: 190,
+        borderColor: 'border-fuchsia-500/40',
+        bgColor: 'bg-fuchsia-500/5',
+        badgeColor: 'text-fuchsia-300 accent-fuchsia-title bg-slate-900/90 border-fuchsia-500/35',
+        flows: ['flow4']
+      },
+      {
+        id: 'GANGSTA',
+        title: '🤖 Gangsta AI Harness',
+        x: 420, y: 700, w: 720, h: 390,
+        borderColor: 'border-fuchsia-500/45',
+        bgColor: 'bg-fuchsia-500/5',
+        badgeColor: 'text-fuchsia-300 accent-fuchsia-title bg-slate-900/90 border-fuchsia-500/35',
+        flows: ['flow4']
+      },
+      {
+        id: 'PIPECD_NS',
+        title: '☸️ kind Cluster — pipecd namespace',
+        x: 1210, y: 40, w: 510, h: 155,
+        borderColor: 'border-emerald-500/45',
+        bgColor: 'bg-emerald-500/5',
+        badgeColor: 'text-emerald-300 accent-emerald-title bg-slate-900/90 border-emerald-500/35',
+        flows: ['flow3']
+      },
+      {
+        id: 'PIPELINE',
+        title: '🚦 PipeCD Deployment Pipeline (.pipe.yaml)',
+        x: 1210, y: 225, w: 510, h: 310,
+        borderColor: 'border-teal-500/45',
+        bgColor: 'bg-teal-500/5',
+        badgeColor: 'text-teal-300 accent-teal-title bg-slate-900/90 border-teal-500/35',
+        flows: ['flow3']
+      },
+      {
+        id: 'APP_NS',
+        title: '☸️ kind Cluster — netflix-clone namespace',
+        x: 1210, y: 565, w: 510, h: 405,
+        borderColor: 'border-blue-500/45',
+        bgColor: 'bg-blue-500/5',
+        badgeColor: 'text-blue-300 accent-blue-title bg-slate-900/90 border-blue-500/35',
+        flows: ['flow1', 'flow2', 'flow3']
+      }
+    ];
+
+    const NODES = {
+      CODE: {
+        id: 'CODE', group: 'DEV', x: 50, y: 85, w: 280, h: 64,
+        title: 'Application-Code/',
+        subtitle: 'React SPA + Vite + TS',
+        accent: 'sky',
+        flows: ['flow2'],
+        path: 'Application-Code/',
+        role: 'Frontend Netflix Clone single-page application built with React, Vite, and TypeScript.',
+        details: 'Contains components, TMDB API service integration, and Vite build config. Compiled into static assets served by Nginx.',
+        snippet: `npm run build\n# Outputs static bundle to dist/\n# Consumes VITE_TMDB_V3_API_KEY at build time`
+      },
+      APIKEY: {
+        id: 'APIKEY', group: 'DEV', x: 50, y: 162, w: 280, h: 64,
+        title: 'TMDB_V3_API_KEY',
+        subtitle: '(env var or empty)',
+        accent: 'sky',
+        flows: ['flow2'],
+        path: '.env / Docker build-arg',
+        role: 'Optional TMDB v3 API key injected during Docker image build.',
+        details: 'Passed as a build argument into the Vite build stage so movie posters and metadata render if provided, or falls back gracefully if empty.',
+        snippet: `docker build \\\n  --build-arg TMDB_V3_API_KEY=$TMDB_V3_API_KEY \\\n  -t aditya9811/netflix-clone:latest .`
+      },
+      DOCKERFILE: {
+        id: 'DOCKERFILE', group: 'DEV', x: 50, y: 239, w: 280, h: 64,
+        title: 'Dockerfile',
+        subtitle: 'multi-stage build',
+        accent: 'sky',
+        flows: ['flow2'],
+        path: 'Application-Code/Dockerfile',
+        role: 'Multi-stage container definition (Node builder -> Nginx runtime).',
+        details: 'Stage 1 installs dependencies and builds the Vite bundle. Stage 2 copies dist/ into lightweight nginx:stable-alpine for fast local kind execution.',
+        snippet: `FROM node:20-alpine AS builder\nWORKDIR /app\nCOPY . .\nRUN npm ci && npm run build\n\nFROM nginx:stable-alpine\nCOPY --from=builder /app/dist /usr/share/nginx/html`
+      },
+      GIT: {
+        id: 'GIT', group: 'DEV', x: 50, y: 316, w: 280, h: 64,
+        title: 'Git Push',
+        subtitle: 'manifest/config change',
+        accent: 'emerald',
+        flows: ['flow3'],
+        path: 'git push origin main',
+        role: 'Triggers the GitOps deployment loop whenever Kubernetes manifests or .pipe.yaml change.',
+        details: 'Instead of running kubectl apply manually, pushing declarative changes to Git lets PipeCD detect drift and execute a safe Canary rollout.',
+        snippet: `git add infra/k8s/overlays/local/\ngit commit -m "chore: update image tag / replicas"\ngit push origin main`
+      },
+      DOCKERBUILD: {
+        id: 'DOCKERBUILD', group: 'BUILD', x: 50, y: 490, w: 280, h: 68,
+        title: 'docker build',
+        subtitle: '-t aditya9811/netflix-clone:latest',
+        accent: 'cyan',
+        flows: ['flow2'],
+        path: 'Local Docker Daemon',
+        role: 'Builds the local container image tagged aditya9811/netflix-clone:latest.',
+        details: 'Creates the immutable artifact locally so you do not need to push to DockerHub during local kind development.',
+        snippet: `docker build -t aditya9811/netflix-clone:latest ./Application-Code`
+      },
+      KINDLOAD: {
+        id: 'KINDLOAD', group: 'BUILD', x: 50, y: 576, w: 280, h: 68,
+        title: 'kind load docker-image',
+        subtitle: '--name <cluster>',
+        accent: 'cyan',
+        flows: ['flow2'],
+        path: 'kind node containerd',
+        role: 'Sideloads the locally built Docker image directly into kind’s containerd runtime.',
+        details: 'Bridges the gap between your host Docker daemon and the kind Kubernetes nodes, enabling imagePullPolicy: Never.',
+        snippet: `kind load docker-image aditya9811/netflix-clone:latest --name netflix-cluster`
+      },
+      TFINIT: {
+        id: 'TFINIT', group: 'TF_APPLY', x: 50, y: 745, w: 280, h: 64,
+        title: 'terraform init',
+        subtitle: 'Initialize providers & modules',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/terraform/envs/dev',
+        role: 'Downloads the Kubernetes provider and links the local modules/namespace module.',
+        details: 'First step of the OpenTofu / Terraform bootstrap workflow.',
+        snippet: `cd infra/terraform/envs/dev && terraform init`
+      },
+      TFVAL: {
+        id: 'TFVAL', group: 'TF_APPLY', x: 50, y: 826, w: 280, h: 64,
+        title: 'terraform validate',
+        subtitle: 'Verify HCL syntax & types',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/terraform/envs/dev',
+        role: 'Validates HCL configuration consistency before touching the cluster.',
+        details: 'Enforced by Gangsta AI Law 2 (Rule of Truth): never assume HCL works without validating.',
+        snippet: `terraform validate`
+      },
+      TFPLAN: {
+        id: 'TFPLAN', group: 'TF_APPLY', x: 50, y: 907, w: 280, h: 64,
+        title: 'terraform plan',
+        subtitle: 'Preview cluster state diff',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/terraform/envs/dev',
+        role: 'Computes the execution plan showing namespace and Kubernetes Secrets to be created.',
+        details: 'Allows reviewing exact resource mutations prior to applying.',
+        snippet: `terraform plan -out=tfplan`
+      },
+      TFAPPLY: {
+        id: 'TFAPPLY', group: 'TF_APPLY', x: 50, y: 988, w: 280, h: 64,
+        title: 'terraform apply',
+        subtitle: 'Provision namespace & secrets',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/terraform/envs/dev',
+        role: 'Executes envs/dev/main.tf against your local kind kubeconfig.',
+        details: 'One-time bootstrap that establishes the foundational namespace and sensitive credentials before PipeCD deploys workloads.',
+        snippet: `terraform apply tfplan`
+      },
+      TFMOD: {
+        id: 'TFMOD', group: 'TERRAFORM', x: 460, y: 125, w: 290, h: 78,
+        title: 'modules/namespace/',
+        subtitle: 'main.tf, variables.tf, outputs.tf, versions.tf',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/terraform/modules/namespace/',
+        role: 'Reusable Terraform/OpenTofu module for provisioning isolated app namespaces and secrets.',
+        details: 'Standardizes labels, annotations, and secret structures across dev, staging, and prod.',
+        snippet: `resource "kubernetes_namespace" "this" {\n  metadata {\n    name = var.namespace_name\n  }\n}`
+      },
+      TFDEV: {
+        id: 'TFDEV', group: 'TERRAFORM', x: 460, y: 222, w: 290, h: 66,
+        title: 'envs/dev/main.tf',
+        subtitle: '→ namespace + secrets',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/terraform/envs/dev/main.tf',
+        role: 'Dev environment root module instantiating netflix-clone namespace, tmdb-api-key, and dockerhub-credentials.',
+        details: 'Directly targeted during local kind bootstrap.',
+        snippet: `module "netflix_ns" {\n  source         = "../../modules/namespace"\n  namespace_name = "netflix-clone"\n}`
+      },
+      TFSTG: {
+        id: 'TFSTG', group: 'TERRAFORM', x: 460, y: 302, w: 290, h: 52,
+        title: 'envs/staging/main.tf',
+        subtitle: 'Staging environment root',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/terraform/envs/staging/main.tf',
+        role: 'Environment parity configuration for staging.',
+        details: 'Calls the shared modules/namespace module with staging variables.',
+        snippet: `module "netflix_ns" {\n  source         = "../../modules/namespace"\n  namespace_name = "netflix-clone-staging"\n}`
+      },
+      TFPRD: {
+        id: 'TFPRD', group: 'TERRAFORM', x: 460, y: 366, w: 290, h: 52,
+        title: 'envs/prod/main.tf',
+        subtitle: 'Production environment root',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/terraform/envs/prod/main.tf',
+        role: 'Environment parity configuration for production.',
+        details: 'Calls the shared modules/namespace module with production variables.',
+        snippet: `module "netflix_ns" {\n  source         = "../../modules/namespace"\n  namespace_name = "netflix-clone-prod"\n}`
+      },
+      BASE: {
+        id: 'BASE', group: 'K8S', x: 810, y: 125, w: 290, h: 86,
+        title: 'base/',
+        subtitle: 'namespace.yaml, deployment.yaml, service.yaml, kustomization.yaml',
+        accent: 'emerald',
+        flows: ['flow3'],
+        path: 'infra/k8s/base/',
+        role: 'Canonical Kustomize base manifests defining the Deployment and NodePort Service.',
+        details: 'Environment-agnostic base resources patched by local, staging, or prod overlays.',
+        snippet: `apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - deployment.yaml\n  - service.yaml`
+      },
+      OVERLAY_LOCAL: {
+        id: 'OVERLAY_LOCAL', group: 'K8S', x: 810, y: 226, w: 290, h: 72,
+        title: 'overlays/local/',
+        subtitle: 'kustomization.yaml + .pipe.yaml ◀ PipeCD watches',
+        accent: 'emerald',
+        flows: ['flow3'],
+        path: 'infra/k8s/overlays/local/.pipe.yaml',
+        role: 'Local kind overlay AND PipeCD pipeline definition (.pipe.yaml).',
+        details: 'Piped Agent continuously monitors this directory. Contains local patches (imagePullPolicy: Never) and the 4-stage Canary deployment pipeline.',
+        snippet: `apiVersion: pipecd.dev/v1beta1\nkind: KubernetesApp\nspec:\n  pipeline:\n    stages:\n      - name: K8S_CANARY_ROLLOUT\n      - name: WAIT_APPROVAL\n      - name: K8S_PRIMARY_ROLLOUT\n      - name: K8S_CANARY_CLEAN`
+      },
+      OVERLAY_STG: {
+        id: 'OVERLAY_STG', group: 'K8S', x: 810, y: 310, w: 290, h: 48,
+        title: 'overlays/staging/',
+        subtitle: 'kustomization.yaml',
+        accent: 'emerald',
+        flows: ['flow3'],
+        path: 'infra/k8s/overlays/staging/kustomization.yaml',
+        role: 'Kustomize overlay for staging environment.',
+        details: 'Inherits from infra/k8s/base/ with staging-specific replica counts or image tags.',
+        snippet: `bases:\n  - ../../base`
+      },
+      OVERLAY_PRD: {
+        id: 'OVERLAY_PRD', group: 'K8S', x: 810, y: 368, w: 290, h: 48,
+        title: 'overlays/prod/',
+        subtitle: 'kustomization.yaml',
+        accent: 'emerald',
+        flows: ['flow3'],
+        path: 'infra/k8s/overlays/prod/kustomization.yaml',
+        role: 'Kustomize overlay for production environment.',
+        details: 'Inherits from infra/k8s/base/ with production hardening.',
+        snippet: `bases:\n  - ../../base`
+      },
+      SPEC: {
+        id: 'SPEC', group: 'KIRO', x: 460, y: 505, w: 325, h: 120,
+        title: 'specs/netflix-clone-pipecd-infra/',
+        subtitle: 'requirements.md • design.md • tasks.md',
+        accent: 'fuchsia',
+        flows: ['flow4'],
+        path: '.kiro/specs/netflix-clone-pipecd-infra/',
+        role: 'Kiro Spec-Driven Development source of truth.',
+        details: 'Defines exact acceptance criteria, architecture design, and task checklist. Per Law 1 (Spec is Law), these files override ad-hoc chat prompts if there is a conflict.',
+        snippet: `# .kiro/specs/netflix-clone-pipecd-infra/\n- requirements.md (EARS format requirements)\n- design.md       (System architecture & invariants)\n- tasks.md        (Tracked implementation steps)`
+      },
+      STEERING: {
+        id: 'STEERING', group: 'KIRO', x: 805, y: 505, w: 295, h: 120,
+        title: 'steering/gangsta-infra.md',
+        subtitle: 'Auto-loaded AI behavioral rules',
+        accent: 'fuchsia',
+        flows: ['flow4'],
+        path: '.kiro/steering/gangsta-infra.md',
+        role: 'Kiro Steering document that automatically configures the Gangsta AI Harness on every infra prompt.',
+        details: 'Enforces the Omertà Laws, the terraform-skill Response Contract, and the 6-step Heist Pipeline.',
+        snippet: `---\ninclusion: always\n---\n# Gangsta Infra Steering\nEnforces Spec-is-Law, local kind compatibility,\nand pre-HCL Response Contracts.`
+      },
+      LAW1: {
+        id: 'LAW1', group: 'GANGSTA', x: 445, y: 750, w: 215, h: 86,
+        title: 'Law 1: Spec is Law',
+        subtitle: 'spec > chat instructions',
+        accent: 'fuchsia',
+        flows: ['flow4'],
+        path: 'Omertà Law #1',
+        role: 'Prevents architectural drift by prioritizing .kiro/specs/ over off-the-cuff chat instructions.',
+        details: 'If a chat request contradicts requirements.md or design.md, the AI must flag the conflict and update the spec first.',
+        snippet: `RULE: .kiro/specs/* > transient chat prompt`
+      },
+      LAW2: {
+        id: 'LAW2', group: 'GANGSTA', x: 675, y: 750, w: 215, h: 86,
+        title: 'Law 2: Rule of Truth',
+        subtitle: 'no hallucination, always validate',
+        accent: 'fuchsia',
+        flows: ['flow4'],
+        path: 'Omertà Law #2',
+        role: 'Requires verification via terraform validate, kustomize build, or dry-runs—zero guessed syntax.',
+        details: 'Eliminates phantom Kubernetes API fields or invalid HCL attributes.',
+        snippet: `RULE: Always run terraform validate / kubectl --dry-run`
+      },
+      LAW3: {
+        id: 'LAW3', group: 'GANGSTA', x: 905, y: 750, w: 215, h: 86,
+        title: 'Law 3: Rule of Availability',
+        subtitle: 'works on kind, no cloud deps',
+        accent: 'fuchsia',
+        flows: ['flow4'],
+        path: 'Omertà Law #3',
+        role: 'Guarantees 100% local execution on kind without AWS/GCP LoadBalancers or external registries.',
+        details: 'Mandates NodePort (30080) and imagePullPolicy: Never so everything runs offline/locally.',
+        snippet: `RULE: No AWS ALB / EKS dependencies; use NodePort + kind`
+      },
+      CONTRACT: {
+        id: 'CONTRACT', group: 'GANGSTA', x: 445, y: 860, w: 325, h: 195,
+        title: 'terraform-skill Response Contract',
+        subtitle: '(emitted before any HCL)',
+        accent: 'fuchsia',
+        flows: ['flow4'],
+        path: 'Pre-HCL Safety Gate',
+        role: 'Mandatory structured declaration emitted before writing or modifying any Terraform code.',
+        details: 'Forces the AI to explicitly state target files, state impact, blast radius, and validation steps prior to generating HCL.',
+        snippet: `## Response Contract\n- Target Module: envs/dev/main.tf\n- Resources: kubernetes_namespace, kubernetes_secret\n- Blast Radius: Local kind cluster only\n- Validation: terraform validate && terraform plan`
+      },
+      HEIST: {
+        id: 'HEIST', group: 'GANGSTA', x: 790, y: 860, w: 330, h: 195,
+        title: 'Heist Pipeline',
+        subtitle: 'Recon → Grill → Sit-Down → Build → Execute → Deliver',
+        accent: 'fuchsia',
+        flows: ['flow4'],
+        path: '6-Phase Execution Workflow',
+        role: 'Structured engineering lifecycle governing how AI executes infrastructure tasks.',
+        details: '1. Recon (inspect repo) → 2. Grill (clarify edge cases) → 3. Sit-Down (align on design) → 4. Build (write manifests/HCL) → 5. Execute (validate/apply) → 6. Deliver (verify health).',
+        snippet: `[1] Recon    -> Read repo & specs\n[2] Grill    -> Surface constraints\n[3] Sit-Down -> Confirm plan\n[4] Build    -> Author HCL / K8s YAML\n[5] Execute  -> Validate & deploy\n[6] Deliver  -> Verify localhost:30080`
+      },
+      PIPED: {
+        id: 'PIPED', group: 'PIPECD_NS', x: 1230, y: 90, w: 225, h: 82,
+        title: 'Piped Agent',
+        subtitle: '(polls repo every ~30s)',
+        accent: 'emerald',
+        flows: ['flow3'],
+        path: 'namespace: pipecd (Deployment)',
+        role: 'In-cluster GitOps agent running inside kind that polls your Git repository every ~30 seconds.',
+        details: 'Watches infra/k8s/overlays/local/ for new commits, renders Kustomize manifests, and executes pipeline stages against the local cluster.',
+        snippet: `# Piped Agent Loop\n1. Poll Git repo (~30s interval)\n2. Detect commit hash change\n3. Parse .pipe.yaml & trigger rollout`
+      },
+      PIPECDSERVER: {
+        id: 'PIPECDSERVER', group: 'PIPECD_NS', x: 1475, y: 90, w: 225, h: 82,
+        title: 'PipeCD Server',
+        subtitle: '(UI + API)',
+        accent: 'emerald',
+        flows: ['flow3'],
+        path: 'namespace: pipecd (Control Plane)',
+        role: 'Web dashboard and control plane API that visualizes deployment pipelines and captures human approvals.',
+        details: 'Synchronizes state with Piped Agent and presents the Approve button during WAIT_APPROVAL.',
+        snippet: `# Access PipeCD UI via port-forward:\nkubectl port-forward -n pipecd svc/pipecd 8080:8080`
+      },
+      S1: {
+        id: 'S1', group: 'PIPELINE', x: 1230, y: 275, w: 225, h: 105,
+        title: '1. K8S_CANARY_ROLLOUT',
+        subtitle: '1 replica canary pod',
+        accent: 'teal',
+        flows: ['flow3'],
+        path: '.pipe.yaml -> stages[0]',
+        role: 'Spins up 1 Canary pod running the new version alongside the existing Primary pod.',
+        details: 'Allows testing the new image in-cluster without terminating existing healthy traffic.',
+        snippet: `- name: K8S_CANARY_ROLLOUT\n  with:\n    replicas: 1`
+      },
+      S2: {
+        id: 'S2', group: 'PIPELINE', x: 1475, y: 275, w: 225, h: 105,
+        title: '2. WAIT_APPROVAL',
+        subtitle: 'timeout: 10m • 👤 human approves in UI',
+        accent: 'amber',
+        flows: ['flow3'],
+        path: '.pipe.yaml -> stages[1]',
+        role: 'Pauses the pipeline for up to 10 minutes waiting for explicit human sign-off in PipeCD UI.',
+        details: 'Acts as a manual quality gate so you can inspect the Canary pod before promoting to full rollout.',
+        snippet: `- name: WAIT_APPROVAL\n  with:\n    timeout: 10m`
+      },
+      S3: {
+        id: 'S3', group: 'PIPELINE', x: 1230, y: 405, w: 225, h: 105,
+        title: '3. K8S_PRIMARY_ROLLOUT',
+        subtitle: 'full rollout',
+        accent: 'teal',
+        flows: ['flow3'],
+        path: '.pipe.yaml -> stages[2]',
+        role: 'Updates the primary Kubernetes Deployment to the new manifest/image version.',
+        details: 'Executed immediately after you click Approve in the PipeCD UI.',
+        snippet: `- name: K8S_PRIMARY_ROLLOUT`
+      },
+      S4: {
+        id: 'S4', group: 'PIPELINE', x: 1475, y: 405, w: 225, h: 105,
+        title: '4. K8S_CANARY_CLEAN',
+        subtitle: 'remove canary pod',
+        accent: 'teal',
+        flows: ['flow3'],
+        path: '.pipe.yaml -> stages[3]',
+        role: 'Tears down the temporary Canary pod once Primary rollout succeeds.',
+        details: 'Leaves the cluster clean with only the desired Primary replica count running.',
+        snippet: `- name: K8S_CANARY_CLEAN`
+      },
+      NS: {
+        id: 'NS', group: 'APP_NS', x: 1230, y: 615, w: 225, h: 86,
+        title: 'Namespace: netflix-clone',
+        subtitle: '(created by Terraform)',
+        accent: 'amber',
+        flows: ['flow1', 'flow3'],
+        path: 'kind cluster / netflix-clone',
+        role: 'Isolated Kubernetes namespace provisioned by Terraform during Flow 1 (Bootstrap).',
+        details: 'Houses all Secrets, Deployments, Pods, and Services for the Netflix Clone app.',
+        snippet: `kubectl get all -n netflix-clone`
+      },
+      SECRET_TMDB: {
+        id: 'SECRET_TMDB', group: 'APP_NS', x: 1475, y: 615, w: 225, h: 40,
+        title: 'Secret: tmdb-api-key',
+        subtitle: 'Provisioned by Terraform',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'Secret/tmdb-api-key',
+        role: 'Stores TMDB API credentials securely inside the netflix-clone namespace.',
+        details: 'Created declaratively by infra/terraform/envs/dev/main.tf.',
+        snippet: `kubectl get secret tmdb-api-key -n netflix-clone`
+      },
+      SECRET_DH: {
+        id: 'SECRET_DH', group: 'APP_NS', x: 1475, y: 663, w: 225, h: 40,
+        title: 'Secret: dockerhub-credentials',
+        subtitle: 'Provisioned by Terraform',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'Secret/dockerhub-credentials',
+        role: 'Stores registry pull secret credentials provisioned during Terraform bootstrap.',
+        details: 'Maintains parity with cloud/staging environments even though local kind uses imagePullPolicy: Never.',
+        snippet: `kubectl get secret dockerhub-credentials -n netflix-clone`
+      },
+      DEPLOY: {
+        id: 'DEPLOY', group: 'APP_NS', x: 1230, y: 735, w: 235, h: 105,
+        title: 'Deployment',
+        subtitle: 'nginx:stable-alpine • imagePullPolicy: Never • replicas: 1',
+        accent: 'blue',
+        flows: ['flow2', 'flow3'],
+        path: 'Deployment/netflix-clone',
+        role: 'Manages the Netflix Clone pod lifecycle using the locally loaded kind image.',
+        details: 'imagePullPolicy: Never tells kubelet to use the image loaded via kind load docker-image instead of reaching out to DockerHub.',
+        snippet: `spec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n        - name: netflix-clone\n          image: aditya9811/netflix-clone:latest\n          imagePullPolicy: Never`
+      },
+      POD: {
+        id: 'POD', group: 'APP_NS', x: 1485, y: 735, w: 215, h: 105,
+        title: 'Pod: netflix-clone',
+        subtitle: 'Running container (:80)',
+        accent: 'blue',
+        flows: ['flow2', 'flow3'],
+        path: 'Pod/netflix-clone-xxxxx',
+        role: 'Live Nginx container serving the compiled React + Vite Netflix Clone SPA.',
+        details: 'Receives traffic routed from the NodePort Service.',
+        snippet: `kubectl logs -l app=netflix-clone -n netflix-clone`
+      },
+      SVC: {
+        id: 'SVC', group: 'APP_NS', x: 1230, y: 865, w: 470, h: 80,
+        title: 'Service (type: NodePort • port: 30080)',
+        subtitle: 'Exposes Pod port 80 on host port 30080',
+        accent: 'blue',
+        flows: ['flow2', 'flow3'],
+        path: 'Service/netflix-clone',
+        role: 'Exposes the application outside the kind cluster via extraPortMappings on port 30080.',
+        details: 'Satisfies Gangsta Law 3 (Rule of Availability) by avoiding cloud LoadBalancers.',
+        snippet: `spec:\n  type: NodePort\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30080`
+      },
+      BROWSER: {
+        id: 'BROWSER', group: null, x: 1315, y: 1015, w: 300, h: 75,
+        title: '🌐 Browser',
+        subtitle: 'http://localhost:30080',
+        accent: 'emerald',
+        flows: ['flow2', 'flow3'],
+        path: 'http://localhost:30080',
+        role: 'End-user access point to your running Netflix Clone application.',
+        details: 'Maps directly through kind’s NodePort 30080 to the Nginx pod inside the netflix-clone namespace.',
+        snippet: `curl -I http://localhost:30080\n# HTTP/1.1 200 OK`
+      }
+    };
+
+    // =========================================================================
+    // 2. CONNECTIONS / EDGES
+    // =========================================================================
+    const EDGES = [
+      { id: 'e-tfdev-mod', from: 'TFDEV', to: 'TFMOD', fromSide: 'top', toSide: 'bottom', flows: ['flow1'] },
+      { id: 'e-tfstg-mod', from: 'TFSTG', to: 'TFMOD', fromSide: 'left', toSide: 'left', curveOffset: -22, flows: ['flow1'] },
+      { id: 'e-tfprd-mod', from: 'TFPRD', to: 'TFMOD', fromSide: 'left', toSide: 'left', curveOffset: -36, flows: ['flow1'] },
+      { id: 'e-ovl-base', from: 'OVERLAY_LOCAL', to: 'BASE', fromSide: 'top', toSide: 'bottom', flows: ['flow3'] },
+      { id: 'e-ovs-base', from: 'OVERLAY_STG', to: 'BASE', fromSide: 'right', toSide: 'right', curveOffset: 22, flows: ['flow3'] },
+      { id: 'e-ovp-base', from: 'OVERLAY_PRD', to: 'BASE', fromSide: 'right', toSide: 'right', curveOffset: 36, flows: ['flow3'] },
+      { id: 'e-tfi-v', from: 'TFINIT', to: 'TFVAL', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
+      { id: 'e-tfv-p', from: 'TFVAL', to: 'TFPLAN', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
+      { id: 'e-tfp-a', from: 'TFPLAN', to: 'TFAPPLY', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
+      { id: 'e-s1-s2', from: 'S1', to: 'S2', fromSide: 'right', toSide: 'left', flows: ['flow3'] },
+      { id: 'e-s2-s3', from: 'S2', to: 'S3', fromSide: 'bottom', toSide: 'top', flows: ['flow3'] },
+      { id: 'e-s3-s4', from: 'S3', to: 'S4', fromSide: 'right', toSide: 'left', flows: ['flow3'] },
+      { id: 'e-ns-tmdb', from: 'NS', to: 'SECRET_TMDB', fromSide: 'right', toSide: 'left', flows: ['flow1'] },
+      { id: 'e-ns-dh', from: 'NS', to: 'SECRET_DH', fromSide: 'right', toSide: 'left', flows: ['flow1'] },
+      { id: 'e-ns-dep', from: 'NS', to: 'DEPLOY', fromSide: 'bottom', toSide: 'top', flows: ['flow1', 'flow3'] },
+      { id: 'e-dep-pod', from: 'DEPLOY', to: 'POD', fromSide: 'right', toSide: 'left', flows: ['flow2', 'flow3'] },
+      { id: 'e-pod-svc', from: 'POD', to: 'SVC', fromSide: 'bottom', toSide: 'top', flows: ['flow2', 'flow3'] },
+      { id: 'e-piped-srv', from: 'PIPED', to: 'PIPECDSERVER', fromSide: 'right', toSide: 'left', bidirectional: true, label: 'sync status / state', flows: ['flow3'] },
+      { id: 'e-api-db', from: 'APIKEY', to: 'DOCKERBUILD', fromSide: 'left', toSide: 'left', curveOffset: -24, flows: ['flow2'] },
+      { id: 'e-code-df', from: 'CODE', to: 'DOCKERFILE', fromSide: 'right', toSide: 'right', curveOffset: 22, flows: ['flow2'] },
+      { id: 'e-df-db', from: 'DOCKERFILE', to: 'DOCKERBUILD', fromSide: 'bottom', toSide: 'top', flows: ['flow2'] },
+      { id: 'e-db-kl', from: 'DOCKERBUILD', to: 'KINDLOAD', fromSide: 'bottom', toSide: 'top', flows: ['flow2'] },
+      { id: 'e-kl-dep', from: 'KINDLOAD', to: 'DEPLOY', fromSide: 'right', toSide: 'left', label: 'image in containerd', flows: ['flow2'] },
+      { id: 'e-git-piped', from: 'GIT', to: 'PIPED', fromSide: 'right', toSide: 'left', label: 'push triggers', flows: ['flow3'] },
+      { id: 'e-piped-pipe', from: 'PIPED', to: 'S1', fromSide: 'bottom', toSide: 'top', label: 'watches overlays/local', flows: ['flow3'] },
+      { id: 'e-pipe-app', from: 'S4', to: 'DEPLOY', fromSide: 'bottom', toSide: 'top', label: 'kubectl apply manifests', flows: ['flow3'] },
+      { id: 'e-tfapply-tfdev', from: 'TFAPPLY', to: 'TFDEV', fromSide: 'right', toSide: 'left', label: 'runs', flows: ['flow1'] },
+      { id: 'e-tfdev-ns', from: 'TFDEV', to: 'NS', fromSide: 'right', toSide: 'left', label: 'creates ns + secrets', flows: ['flow1'] },
+      { id: 'e-spec-repo', from: 'SPEC', to: 'TFDEV', fromSide: 'top', toSide: 'bottom', label: 'governs impl', flows: ['flow4'] },
+      { id: 'e-steer-gangsta', from: 'STEERING', to: 'LAW2', fromSide: 'bottom', toSide: 'top', label: 'governs AI', flows: ['flow4'] },
+      { id: 'e-gangsta-repo', from: 'CONTRACT', to: 'SPEC', fromSide: 'top', toSide: 'bottom', label: 'applied to AI tasks', flows: ['flow4'] },
+      { id: 'e-svc-browser', from: 'SVC', to: 'BROWSER', fromSide: 'bottom', toSide: 'top', flows: ['flow2', 'flow3'] }
+    ];
+
+    // =========================================================================
+    // 3. WALKTHROUGH DEFINITIONS FOR THE 4 KEY FLOWS
+    // =========================================================================
+    const FLOW_WALKTHROUGHS = {
+      flow1: {
+        name: 'Flow 1: Bootstrap (One-Time Setup)',
+        color: 'amber',
+        badgeBg: 'bg-amber-500/20 text-amber-300 accent-amber-title border border-amber-500/40',
+        summary: 'Provisions the foundational netflix-clone namespace and Kubernetes Secrets in your local kind cluster before any application workloads are deployed.',
+        steps: [
+          {
+            nodeId: 'TFINIT',
+            edgeIds: ['e-tfi-v', 'e-tfv-p', 'e-tfp-a'],
+            heading: '1. Initialize, Validate & Plan OpenTofu/Terraform',
+            desc: 'Developer runs init, validate, and plan inside infra/terraform/envs/dev to verify HCL syntax and preview cluster changes.',
+            cmd: 'terraform init && terraform validate && terraform plan'
+          },
+          {
+            nodeId: 'TFAPPLY',
+            edgeIds: ['e-tfapply-tfdev'],
+            heading: '2. Execute terraform apply',
+            desc: 'Applies the dev root module (envs/dev/main.tf) against your active kind kubeconfig.',
+            cmd: 'terraform apply -auto-approve'
+          },
+          {
+            nodeId: 'TFDEV',
+            edgeIds: ['e-tfdev-mod', 'e-tfdev-ns'],
+            heading: '3. Evaluate envs/dev/main.tf & namespace module',
+            desc: 'Calls modules/namespace/ to render the Kubernetes namespace and credential secret definitions.',
+            cmd: 'infra/terraform/envs/dev/main.tf'
+          },
+          {
+            nodeId: 'NS',
+            edgeIds: ['e-ns-tmdb', 'e-ns-dh'],
+            heading: '4. Create netflix-clone Namespace & Secrets',
+            desc: 'Creates the netflix-clone namespace along with tmdb-api-key and dockerhub-credentials Secrets in kind.',
+            cmd: 'kubectl get ns,secrets -n netflix-clone'
+          }
+        ]
+      },
+      flow2: {
+        name: 'Flow 2: Image Build (When App Code Changes)',
+        color: 'cyan',
+        badgeBg: 'bg-cyan-500/20 text-cyan-300 accent-cyan-title border border-cyan-500/40',
+        summary: 'Compiles your React + Vite frontend into an Nginx container image and sideloads it directly into kind’s containerd runtime so no external registry push is required.',
+        steps: [
+          {
+            nodeId: 'CODE',
+            edgeIds: ['e-code-df', 'e-api-db'],
+            heading: '1. App Code & TMDB_V3_API_KEY Ready',
+            desc: 'Changes in Application-Code/ (React SPA + Vite + TS) and optional TMDB_V3_API_KEY env var are prepared for packaging.',
+            cmd: 'cd Application-Code'
+          },
+          {
+            nodeId: 'DOCKERBUILD',
+            edgeIds: ['e-df-db', 'e-db-kl'],
+            heading: '2. Multi-Stage Docker Build',
+            desc: 'Builds the Vite bundle in Node and packages static files into nginx:stable-alpine tagged aditya9811/netflix-clone:latest.',
+            cmd: 'docker build -t aditya9811/netflix-clone:latest .'
+          },
+          {
+            nodeId: 'KINDLOAD',
+            edgeIds: ['e-kl-dep'],
+            heading: '3. Sideload Image into kind containerd',
+            desc: 'Transfers the local Docker image directly into the kind node’s containerd image store.',
+            cmd: 'kind load docker-image aditya9811/netflix-clone:latest'
+          },
+          {
+            nodeId: 'DEPLOY',
+            edgeIds: ['e-dep-pod', 'e-pod-svc', 'e-svc-browser'],
+            heading: '4. Pod Runs Locally & Serves on :30080',
+            desc: 'Kubernetes Deployment pulls from local containerd via imagePullPolicy: Never and serves traffic at localhost:30080.',
+            cmd: 'open http://localhost:30080'
+          }
+        ]
+      },
+      flow3: {
+        name: 'Flow 3: GitOps Deploy (Every Git Push)',
+        color: 'emerald',
+        badgeBg: 'bg-emerald-500/20 text-emerald-300 accent-emerald-title border border-emerald-500/40',
+        summary: 'Declarative GitOps continuous delivery powered by PipeCD: every push to overlays/local/ triggers an automated Canary rollout with a human approval gate.',
+        steps: [
+          {
+            nodeId: 'GIT',
+            edgeIds: ['e-git-piped'],
+            heading: '1. Git Push Manifest or .pipe.yaml Change',
+            desc: 'Developer pushes updates to infra/k8s/overlays/local/ to the Git repository.',
+            cmd: 'git push origin main'
+          },
+          {
+            nodeId: 'PIPED',
+            edgeIds: ['e-piped-srv', 'e-piped-pipe'],
+            heading: '2. Piped Agent Detects Change (~30s poll)',
+            desc: 'Piped Agent in pipecd namespace spots the new commit in infra/k8s/overlays/local/, syncs state with PipeCD Server, and reads .pipe.yaml.',
+            cmd: 'Piped poll interval: ~30s'
+          },
+          {
+            nodeId: 'S1',
+            edgeIds: ['e-s1-s2'],
+            heading: '3. Stage 1: K8S_CANARY_ROLLOUT',
+            desc: 'PipeCD spins up 1 Canary pod with the updated spec while keeping the existing Primary pod serving traffic.',
+            cmd: 'Stage 1: K8S_CANARY_ROLLOUT (1 replica)'
+          },
+          {
+            nodeId: 'S2',
+            edgeIds: ['e-s2-s3'],
+            heading: '4. Stage 2: WAIT_APPROVAL (10m Timeout)',
+            desc: 'Pipeline pauses for human verification. You inspect the Canary pod and click Approve in the PipeCD UI.',
+            cmd: 'Stage 2: WAIT_APPROVAL (timeout: 10m)'
+          },
+          {
+            nodeId: 'S3',
+            edgeIds: ['e-s3-s4', 'e-pipe-app', 'e-dep-pod', 'e-pod-svc', 'e-svc-browser'],
+            heading: '5. Primary Rollout, Canary Clean & Live Traffic',
+            desc: 'K8S_PRIMARY_ROLLOUT promotes the new version, K8S_CANARY_CLEAN removes the canary pod, and localhost:30080 serves the updated app.',
+            cmd: 'K8S_PRIMARY_ROLLOUT -> K8S_CANARY_CLEAN'
+          }
+        ]
+      },
+      flow4: {
+        name: 'Flow 4: AI Governance (Every AI Task)',
+        color: 'fuchsia',
+        badgeBg: 'bg-fuchsia-500/20 text-fuchsia-300 accent-fuchsia-title border border-fuchsia-500/40',
+        summary: 'Kiro steering and spec-driven rules ensure every AI infrastructure change obeys local kind constraints, validates HCL, and treats specs as ground truth.',
+        steps: [
+          {
+            nodeId: 'STEERING',
+            edgeIds: ['e-steer-gangsta'],
+            heading: '1. gangsta-infra.md Auto-Loaded by Kiro',
+            desc: 'Whenever you ask Kiro to perform infrastructure work, .kiro/steering/gangsta-infra.md automatically activates the Gangsta AI Harness.',
+            cmd: '.kiro/steering/gangsta-infra.md'
+          },
+          {
+            nodeId: 'LAW1',
+            edgeIds: [],
+            heading: '2. Enforce the 3 Omertà Laws',
+            desc: 'Law 1 (Spec is Law), Law 2 (Rule of Truth: always validate), and Law 3 (Rule of Availability: kind-compatible, no cloud dependencies).',
+            cmd: 'Omertà Laws 1, 2 & 3 Active'
+          },
+          {
+            nodeId: 'CONTRACT',
+            edgeIds: ['e-gangsta-repo'],
+            heading: '3. Emit Response Contract Before Any HCL',
+            desc: 'Before generating Terraform code, the AI outputs a structured Response Contract detailing target modules, blast radius, and validation commands.',
+            cmd: 'terraform-skill Response Contract'
+          },
+          {
+            nodeId: 'HEIST',
+            edgeIds: ['e-spec-repo'],
+            heading: '4. Execute 6-Phase Heist Pipeline Against Specs',
+            desc: 'Follows Recon → Grill → Sit-Down → Build → Execute → Deliver while verifying everything against .kiro/specs/netflix-clone-pipecd-infra/.',
+            cmd: 'Recon -> Grill -> Sit-Down -> Build -> Execute -> Deliver'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 4. APPLICATION STATE & THEME CONTROLLER
+    // =========================================================================
+    let activeFlow = 'all';
+    let selectedNodeId = null;
+    let currentStepIndex = 0;
+    let autoPlayTimer = null;
+
+    let scale = 0.72;
+    let panX = 20;
+    let panY = 20;
+    let isPanning = false;
+    let startPanX = 0;
+    let startPanY = 0;
+
+    function getThemeVar(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    function setTheme(theme) {
+      if (theme === 'default') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+      localStorage.setItem('kiro-arch-theme', theme);
+
+      ['default', 'dark', 'light'].forEach(t => {
+        const btn = document.getElementById(`theme-btn-${t}`);
+        if (btn) btn.classList.toggle('active-theme-btn', t === theme);
+      });
+
+      renderDiagram();
+    }
+
+    // =========================================================================
+    // 5. RENDERING ENGINE
+    // =========================================================================
+    const ACCENT_STYLES = {
+      sky:     { border: 'border-sky-500/50',     title: 'text-sky-300 accent-sky-title',         dot: 'bg-sky-400',     ring: 'ring-sky-400' },
+      cyan:    { border: 'border-cyan-500/50',    title: 'text-cyan-300 accent-cyan-title',       dot: 'bg-cyan-400',    ring: 'ring-cyan-400' },
+      amber:   { border: 'border-amber-500/50',   title: 'text-amber-300 accent-amber-title',     dot: 'bg-amber-400',   ring: 'ring-amber-400' },
+      emerald: { border: 'border-emerald-500/50', title: 'text-emerald-300 accent-emerald-title', dot: 'bg-emerald-400', ring: 'ring-emerald-400' },
+      teal:    { border: 'border-teal-500/50',    title: 'text-teal-300 accent-teal-title',       dot: 'bg-teal-400',    ring: 'ring-teal-400' },
+      blue:    { border: 'border-blue-500/50',    title: 'text-blue-300 accent-blue-title',       dot: 'bg-blue-400',    ring: 'ring-blue-400' },
+      fuchsia: { border: 'border-fuchsia-500/50', title: 'text-fuchsia-300 accent-fuchsia-title', dot: 'bg-fuchsia-400', ring: 'ring-fuchsia-400' }
+    };
+
+    const FLOW_COLORS = {
+      flow1: '#f59e0b',
+      flow2: '#06b6d4',
+      flow3: '#10b981',
+      flow4: '#d946ef'
+    };
+
+    function getAnchorPoint(node, side) {
+      switch (side) {
+        case 'top':    return { x: node.x + node.w / 2, y: node.y };
+        case 'bottom': return { x: node.x + node.w / 2, y: node.y + node.h };
+        case 'left':   return { x: node.x, y: node.y + node.h / 2 };
+        case 'right':  return { x: node.x + node.w, y: node.y + node.h / 2 };
+        default:       return { x: node.x + node.w / 2, y: node.y + node.h / 2 };
+      }
+    }
+
+    function computeEdgePath(edge) {
+      const n1 = NODES[edge.from];
+      const n2 = NODES[edge.to];
+      const p1 = getAnchorPoint(n1, edge.fromSide);
+      const p2 = getAnchorPoint(n2, edge.toSide);
+
+      if (edge.curveOffset) {
+        const midX = (p1.x + p2.x) / 2 + edge.curveOffset;
+        const midY = (p1.y + p2.y) / 2;
+        return {
+          d: `M ${p1.x} ${p1.y} Q ${midX} ${midY} ${p2.x} ${p2.y}`,
+          labelX: midX,
+          labelY: midY
+        };
+      }
+
+      const dx = Math.abs(p2.x - p1.x);
+      const dy = Math.abs(p2.y - p1.y);
+      let c1x = p1.x, c1y = p1.y, c2x = p2.x, c2y = p2.y;
+      const tension = Math.min(95, Math.max(35, (dx + dy) * 0.35));
+
+      if (edge.fromSide === 'right') c1x += tension;
+      if (edge.fromSide === 'left')  c1x -= tension;
+      if (edge.fromSide === 'bottom') c1y += tension;
+      if (edge.fromSide === 'top')    c1y -= tension;
+
+      if (edge.toSide === 'right') c2x += tension;
+      if (edge.toSide === 'left')  c2x -= tension;
+      if (edge.toSide === 'bottom') c2y += tension;
+      if (edge.toSide === 'top')    c2y -= tension;
+
+      return {
+        d: `M ${p1.x} ${p1.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2.x} ${p2.y}`,
+        labelX: (p1.x + p2.x) / 2,
+        labelY: (p1.y + p2.y) / 2
+      };
+    }
+
+    function renderDiagram() {
+      const defaultEdgeColor = getThemeVar('--edge-default', '#64748b');
+      const labelBgColor = getThemeVar('--label-bg', '#0d1322');
+      const labelTextColor = getThemeVar('--label-text', '#cbd5e1');
+      const borderStrongColor = getThemeVar('--border-strong', '#334155');
+
+      const defaultArrowPath = document.querySelector('#arrow-default path');
+      if (defaultArrowPath) defaultArrowPath.setAttribute('fill', defaultEdgeColor);
+
+      // 1. Render Subgraphs
+      const sgLayer = document.getElementById('subgraphs-layer');
+      sgLayer.innerHTML = SUBGRAPHS.map(sg => {
+        const isDimmed = activeFlow !== 'all' && !sg.flows.includes(activeFlow);
+        return `
+          <div id="sg-${sg.id}"
+            style="left: ${sg.x}px; top: ${sg.y}px; width: ${sg.w}px; height: ${sg.h}px;"
+            class="absolute rounded-2xl border-2 border-dashed ${sg.borderColor} ${sg.bgColor} transition-opacity duration-300 ${isDimmed ? 'opacity-20' : 'opacity-100'}">
+            <div class="subgraph-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold tracking-tight m-2.5 shadow-sm ${sg.badgeColor}">
+              ${sg.title}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Render Edges
+      const edgesGroup = document.getElementById('edges-group');
+      const labelsGroup = document.getElementById('edge-labels-group');
+      let edgesHTML = '';
+      let labelsHTML = '';
+
+      const currentWalkthrough = activeFlow !== 'all' ? FLOW_WALKTHROUGHS[activeFlow] : null;
+      const activeStepObj = currentWalkthrough ? currentWalkthrough.steps[currentStepIndex] : null;
+
+      EDGES.forEach(edge => {
+        const { d, labelX, labelY } = computeEdgePath(edge);
+        const matchesFlow = activeFlow === 'all' || edge.flows.includes(activeFlow);
+        const isStepHighlighted = activeStepObj && activeStepObj.edgeIds.includes(edge.id);
+
+        let strokeColor = defaultEdgeColor;
+        let strokeWidth = 2;
+        let opacity = matchesFlow ? 0.85 : 0.14;
+        let markerEnd = 'url(#arrow-default)';
+        let markerStart = edge.bidirectional ? 'url(#arrow-default)' : '';
+        let animClass = '';
+
+        if (activeFlow !== 'all' && matchesFlow) {
+          strokeColor = FLOW_COLORS[activeFlow];
+          strokeWidth = isStepHighlighted ? 3.5 : 2.5;
+          opacity = isStepHighlighted ? 1 : 0.65;
+          markerEnd = `url(#arrow-${activeFlow})`;
+          if (edge.bidirectional) markerStart = `url(#arrow-${activeFlow})`;
+          if (isStepHighlighted) animClass = 'edge-animated';
+        }
+
+        edgesHTML += `
+          <path id="edge-${edge.id}" d="${d}" fill="none"
+            stroke="${strokeColor}"
+            stroke-width="${strokeWidth}"
+            stroke-opacity="${opacity}"
+            marker-end="${markerEnd}"
+            ${markerStart ? `marker-start="${markerStart}"` : ''}
+            class="edge-transition ${animClass}"
+          />
+        `;
+
+        if (edge.label) {
+          const textW = edge.label.length * 6.5 + 14;
+          labelsHTML += `
+            <g style="opacity: ${matchesFlow ? 1 : 0.14}; transition: opacity 0.3s ease;">
+              <rect x="${labelX - textW / 2}" y="${labelY - 11}" width="${textW}" height="22" rx="6"
+                fill="${labelBgColor}" stroke="${matchesFlow && activeFlow !== 'all' ? strokeColor : borderStrongColor}" stroke-width="1" />
+              <text x="${labelX}" y="${labelY + 3.5}" text-anchor="middle"
+                fill="${matchesFlow && activeFlow !== 'all' ? strokeColor : labelTextColor}"
+                font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">
+                ${edge.label}
+              </text>
+            </g>
+          `;
+        }
+      });
+
+      edgesGroup.innerHTML = edgesHTML;
+      labelsGroup.innerHTML = labelsHTML;
+
+      // 3. Render Nodes
+      const nodesLayer = document.getElementById('nodes-layer');
+      nodesLayer.innerHTML = Object.values(NODES).map(node => {
+        const st = ACCENT_STYLES[node.accent] || ACCENT_STYLES.sky;
+        const matchesFlow = activeFlow === 'all' || node.flows.includes(activeFlow);
+        const isSelected = selectedNodeId === node.id;
+        const isStepNode = activeStepObj && activeStepObj.nodeId === node.id;
+
+        let ringClass = '';
+        if (isStepNode) {
+          ringClass = 'ring-2 ring-cyan-400 shadow-xl scale-[1.03] z-10';
+        } else if (isSelected) {
+          ringClass = `ring-2 ${st.ring} shadow-lg z-10`;
+        }
+
+        return `
+          <div id="node-${node.id}"
+            onclick="event.stopPropagation(); selectNode('${node.id}')"
+            style="left: ${node.x}px; top: ${node.y}px; width: ${node.w}px; height: ${node.h}px;"
+            class="node-card absolute rounded-xl border ${st.border} px-3 py-2 cursor-pointer flex flex-col justify-center ${ringClass} ${matchesFlow ? 'opacity-100' : 'opacity-20'}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0 ${st.dot}"></span>
+                <span class="text-xs font-bold font-mono truncate ${st.title}">${node.title}</span>
+              </div>
+              ${isStepNode ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-cyan-500 text-white font-bold uppercase shrink-0">Active</span>' : ''}
+            </div>
+            <div class="text-[11px] theme-text-secondary leading-snug line-clamp-2 mt-0.5">${node.subtitle}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. FLOW FILTER & STEP-BY-STEP WALKTHROUGH LOGIC
+    // =========================================================================
+    function setFlow(flowKey) {
+      stopAutoPlay();
+      activeFlow = flowKey;
+      currentStepIndex = 0;
+
+      document.querySelectorAll('.flow-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-cyan-400');
+      });
+      const activeBtn = document.getElementById(`btn-flow-${flowKey}`);
+      if (activeBtn) activeBtn.classList.add('ring-2', 'ring-cyan-400');
+
+      const wtBar = document.getElementById('walkthrough-bar');
+      if (flowKey === 'all') {
+        wtBar.classList.add('hidden');
+        renderDiagram();
+        resetInspector();
+      } else {
+        wtBar.classList.remove('hidden');
+        updateWalkthroughUI();
+      }
+    }
+
+    function updateWalkthroughUI() {
+      const flow = FLOW_WALKTHROUGHS[activeFlow];
+      if (!flow) return;
+      const step = flow.steps[currentStepIndex];
+
+      document.getElementById('wt-badge').className = `px-2 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase ${flow.badgeBg}`;
+      document.getElementById('wt-badge').textContent = activeFlow.toUpperCase();
+      document.getElementById('wt-title').textContent = flow.name;
+      document.getElementById('wt-step-counter').textContent = `Step ${currentStepIndex + 1} / ${flow.steps.length}`;
+      document.getElementById('wt-step-heading').textContent = step.heading;
+      document.getElementById('wt-step-desc').textContent = step.desc;
+      document.getElementById('wt-step-cmd').textContent = step.cmd;
+
+      const dotsEl = document.getElementById('wt-dots');
+      dotsEl.innerHTML = flow.steps.map((_, idx) => `
+        <button onclick="goToStep(${idx})"
+          class="h-1.5 rounded-full transition-all ${idx === currentStepIndex ? 'w-6 bg-cyan-400' : 'w-2 bg-slate-500/50 hover:bg-slate-400'}">
+        </button>
+      `).join('');
+
+      selectedNodeId = step.nodeId;
+      renderDiagram();
+      renderNodeInspector(NODES[step.nodeId]);
+    }
+
+    function nextStep() {
+      const flow = FLOW_WALKTHROUGHS[activeFlow];
+      if (!flow) return;
+      currentStepIndex = (currentStepIndex + 1) % flow.steps.length;
+      updateWalkthroughUI();
+    }
+
+    function prevStep() {
+      const flow = FLOW_WALKTHROUGHS[activeFlow];
+      if (!flow) return;
+      currentStepIndex = (currentStepIndex - 1 + flow.steps.length) % flow.steps.length;
+      updateWalkthroughUI();
+    }
+
+    function goToStep(idx) {
+      currentStepIndex = idx;
+      updateWalkthroughUI();
+    }
+
+    function toggleAutoPlay() {
+      if (autoPlayTimer) {
+        stopAutoPlay();
+      } else {
+        const btn = document.getElementById('btn-autoplay');
+        btn.textContent = 'Pause';
+        btn.classList.replace('bg-indigo-600', 'bg-rose-600');
+        autoPlayTimer = setInterval(() => {
+          nextStep();
+        }, 2800);
+      }
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+      const btn = document.getElementById('btn-autoplay');
+      if (btn) {
+        btn.textContent = 'Auto-Play';
+        btn.classList.replace('bg-rose-600', 'bg-indigo-600');
+      }
+    }
+
+    // =========================================================================
+    // 7. INSPECTOR PANEL RENDERING
+    // =========================================================================
+    function selectNode(nodeId) {
+      selectedNodeId = nodeId;
+      renderDiagram();
+      renderNodeInspector(NODES[nodeId]);
+    }
+
+    function renderNodeInspector(node) {
+      if (!node) return;
+      const flowNames = {
+        flow1: { label: 'Flow 1: Bootstrap', cls: 'flow-pill-amber bg-amber-500/15 text-amber-300 border-amber-500/35' },
+        flow2: { label: 'Flow 2: Image Build', cls: 'flow-pill-cyan bg-cyan-500/15 text-cyan-300 border-cyan-500/35' },
+        flow3: { label: 'Flow 3: GitOps Deploy', cls: 'flow-pill-emerald bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
+        flow4: { label: 'Flow 4: AI Governance', cls: 'flow-pill-fuchsia bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35' }
+      };
+
+      const badges = node.flows.map(f => `
+        <button onclick="setFlow('${f}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${flowNames[f].cls} hover:brightness-110 transition">
+          ${flowNames[f].label}
+        </button>
+      `).join('');
+
+      document.getElementById('inspector-content').innerHTML = `
+        <div class="space-y-4">
+          <div class="theme-inset border rounded-xl p-3.5">
+            <div class="text-[11px] font-mono theme-text-muted mb-1">${node.path}</div>
+            <h3 class="text-base font-bold font-mono theme-text-primary">${node.title}</h3>
+            <p class="text-xs text-cyan-300 accent-cyan-title mt-0.5">${node.subtitle}</p>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider theme-text-muted mb-1.5">Participates In</div>
+            <div class="flex flex-wrap gap-1.5">${badges}</div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider theme-text-muted mb-1">Role in Architecture</div>
+            <p class="text-xs theme-text-primary leading-relaxed theme-inset border rounded-xl p-3">
+              ${node.role}
+            </p>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider theme-text-muted mb-1">Operational Details</div>
+            <p class="text-xs theme-text-secondary leading-relaxed">
+              ${node.details}
+            </p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-mono uppercase tracking-wider theme-text-muted">Config / Command Reference</span>
+              <button onclick="copySnippet(this)" data-code="${encodeURIComponent(node.snippet)}"
+                class="text-[11px] text-cyan-400 accent-cyan-title hover:underline font-mono font-semibold">
+                Copy
+              </button>
+            </div>
+            <pre class="theme-inset border rounded-xl p-3 text-[11px] font-mono text-emerald-300 code-snippet overflow-x-auto leading-relaxed">${escapeHtml(node.snippet)}</pre>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetInspector() {
+      selectedNodeId = null;
+      renderDiagram();
+      document.getElementById('inspector-content').innerHTML = `
+        <div class="space-y-4">
+          <div class="theme-inset border rounded-xl p-3.5">
+            <h3 class="text-sm font-bold theme-text-primary mb-1">How Your Kiro Project Works</h3>
+            <p class="text-xs theme-text-secondary leading-relaxed">
+              This architecture separates <strong class="text-amber-300 accent-amber-title">one-time cluster bootstrap</strong> (Terraform), <strong class="text-cyan-300 accent-cyan-title">local container builds</strong> (Docker + kind), <strong class="text-emerald-300 accent-emerald-title">continuous delivery</strong> (PipeCD Canary), and <strong class="text-fuchsia-300 accent-fuchsia-title">AI guardrails</strong> (Kiro Gangsta Harness).
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-[11px] font-mono uppercase tracking-wider theme-text-muted">4 Key Flows (Click to Simulate)</div>
+
+            <div onclick="setFlow('flow1')" class="flow-pill-amber p-3 rounded-xl bg-amber-950/20 border border-amber-500/35 hover:border-amber-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-amber-300 accent-amber-title">Flow 1: Bootstrap (One-Time Setup)</div>
+              <p class="text-[11px] theme-text-secondary mt-1"><code>terraform apply</code> creates <code>netflix-clone</code> namespace + <code>tmdb-api-key</code> &amp; <code>dockerhub-credentials</code> secrets.</p>
+            </div>
+
+            <div onclick="setFlow('flow2')" class="flow-pill-cyan p-3 rounded-xl bg-cyan-950/20 border border-cyan-500/35 hover:border-cyan-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-cyan-300 accent-cyan-title">Flow 2: Image Build (App Code Changes)</div>
+              <p class="text-[11px] theme-text-secondary mt-1"><code>docker build</code> &rarr; <code>kind load docker-image</code> loads into containerd for <code>imagePullPolicy: Never</code>.</p>
+            </div>
+
+            <div onclick="setFlow('flow3')" class="flow-pill-emerald p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/35 hover:border-emerald-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-emerald-300 accent-emerald-title">Flow 3: GitOps Deploy (Every Git Push)</div>
+              <p class="text-[11px] theme-text-secondary mt-1">Piped detects changes in <code>overlays/local/</code> &rarr; Canary &rarr; Human Approval (10m) &rarr; Primary &rarr; Clean &rarr; <code>:30080</code>.</p>
+            </div>
+
+            <div onclick="setFlow('flow4')" class="flow-pill-fuchsia p-3 rounded-xl bg-fuchsia-950/20 border border-fuchsia-500/35 hover:border-fuchsia-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-fuchsia-300 accent-fuchsia-title">Flow 4: AI Governance (Every AI Task)</div>
+              <p class="text-[11px] theme-text-secondary mt-1"><code>gangsta-infra.md</code> enforces Omertà Laws, Response Contracts, and the 6-phase Heist Pipeline.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function copySnippet(btn) {
+      const code = decodeURIComponent(btn.getAttribute('data-code'));
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function toggleLegend() {
+      const body = document.getElementById('legend-body');
+      const btn = document.getElementById('legend-toggle-btn');
+      if (body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        btn.textContent = 'Hide';
+      } else {
+        body.classList.add('hidden');
+        btn.textContent = 'Show';
+      }
+    }
+
+    // =========================================================================
+    // 8. PAN, ZOOM & FIT-TO-SCREEN ENGINE
+    // =========================================================================
+    const viewport = document.getElementById('viewport');
+    const world = document.getElementById('world');
+
+    function applyTransform() {
+      world.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      document.getElementById('zoom-level').textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function zoomBy(delta, centerX = null, centerY = null) {
+      const rect = viewport.getBoundingClientRect();
+      const cx = centerX !== null ? centerX : rect.width / 2;
+      const cy = centerY !== null ? centerY : rect.height / 2;
+
+      const prevScale = scale;
+      scale = Math.min(1.6, Math.max(0.32, scale + delta));
+
+      panX = cx - ((cx - panX) / prevScale) * scale;
+      panY = cy - ((cy - panY) / prevScale) * scale;
+      applyTransform();
+    }
+
+    function fitToScreen() {
+      const rect = viewport.getBoundingClientRect();
+      const worldW = 1760;
+      const worldH = 1140;
+      const scaleX = (rect.width - 40) / worldW;
+      const scaleY = (rect.height - 40) / worldH;
+      scale = Math.min(scaleX, scaleY, 1.0);
+      scale = Math.max(0.32, scale);
+      panX = (rect.width - worldW * scale) / 2;
+      panY = (rect.height - worldH * scale) / 2;
+      applyTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.node-card')) return;
+      isPanning = true;
+      startPanX = e.clientX - panX;
+      startPanY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      panX = e.clientX - startPanX;
+      panY = e.clientY - startPanY;
+      applyTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isPanning = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      const delta = e.deltaY < 0 ? 0.08 : -0.08;
+      zoomBy(delta, mouseX, mouseY);
+    }, { passive: false });
+
+    let lastTouchX = 0, lastTouchY = 0;
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        lastTouchX = e.touches[0].clientX - panX;
+        lastTouchY = e.touches[0].clientY - panY;
+      }
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        panX = e.touches[0].clientX - lastTouchX;
+        panY = e.touches[0].clientY - lastTouchY;
+        applyTransform();
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', fitToScreen);
+
+    // Initialize on load
+    window.onload = function () {
+      const savedTheme = localStorage.getItem('kiro-arch-theme') || 'default';
+      setTheme(savedTheme);
+      resetInspector();
+      fitToScreen();
+    };
+  </script>
+</body>
+</html>
