@@ -12,8 +12,5 @@ spec:
       - name: K8S_CANARY_ROLLOUT
         with:
           replicas: 1
-      - name: WAIT_APPROVAL
-        with:
-          timeout: 10m
       - name: K8S_PRIMARY_ROLLOUT
       - name: K8S_CANARY_CLEAN
