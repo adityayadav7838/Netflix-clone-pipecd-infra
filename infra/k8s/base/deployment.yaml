@@ -33,8 +33,8 @@ spec:
               cpu: 50m
               memory: 64Mi
             limits:
-              cpu: 200m
-              memory: 128Mi
+              cpu: 50m
+              memory: 10Mi
           livenessProbe:
             httpGet:
               path: /
