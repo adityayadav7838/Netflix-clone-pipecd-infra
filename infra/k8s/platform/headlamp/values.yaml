@@ -1,0 +1,41 @@
+# Headlamp Helm values for kind-pipecd-lab
+# Chart: headlamp/headlamp (v0.46.0)
+# Installed in namespace: headlamp (outside PipeCD's watched overlay path)
+
+replicaCount: 1
+
+serviceAccount:
+  create: true
+  name: headlamp-admin
+
+clusterRoleBinding:
+  create: true
+  clusterRoleName: cluster-admin
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  hosts:
+    # .localhost resolves directly to 127.0.0.1 / ::1 without editing /etc/hosts
+    - host: headlamp.localhost
+      paths:
+        - path: /
+          type: Prefix
+    # .local works once added to /etc/hosts alongside netflix-clone.local
+    - host: headlamp.local
+      paths:
+        - path: /
+          type: Prefix
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
