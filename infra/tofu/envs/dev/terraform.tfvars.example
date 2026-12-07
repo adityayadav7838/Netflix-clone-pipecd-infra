@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored) and set your real TMDB V3 API key.
+# DockerHub credentials are optional for public image pulls, but recommended to avoid rate limits.
+tmdb_api_key       = "replace-with-your-tmdb-v3-api-key"
+dockerhub_username = ""
+dockerhub_token    = ""
+dockerhub_email    = ""
+

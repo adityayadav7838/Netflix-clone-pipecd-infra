@@ -1,0 +1,50 @@
+name: Infra — Validate OpenTofu and Kustomize
+
+on:
+  pull_request:
+    paths:
+      - 'infra/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'infra/tofu/**'
+      - 'infra/k8s/**'
+      - '.github/workflows/infra-validate.yml'
+
+jobs:
+  validate-tofu:
+    name: OpenTofu Format & Validate
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        env: [dev, staging, prod]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Format check
+        run: tofu fmt -check -recursive infra/tofu
+
+      - name: Init and validate (${{ matrix.env }})
+        working-directory: infra/tofu/envs/${{ matrix.env }}
+        run: |
+          tofu init -backend=false
+          tofu validate
+
+  validate-kustomize:
+    name: Kustomize Overlay Render Check
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        overlay: [local, staging, prod]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Render overlay (${{ matrix.overlay }})
+        run: kubectl kustomize infra/k8s/overlays/${{ matrix.overlay }} > /dev/null
+

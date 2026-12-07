@@ -7,6 +7,6 @@ resources:
   - ../../base
 
 images:
-  - name: netflix-clone
-    newName: netflix-clone
-    newTag: prod # replace with actual image tag at deploy time
+  - name: aditya9811/netflix-clone
+    newName: aditya9811/netflix-clone
+    newTag: prod # replace with actual immutable image tag at deploy time

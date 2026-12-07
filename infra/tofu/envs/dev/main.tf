@@ -28,14 +28,14 @@ resource "kubernetes_secret" "dockerhub_credentials" {
 
   data = {
     ".dockerconfigjson" = jsonencode({
-      auths = {
+      auths = (var.dockerhub_username != "" && var.dockerhub_token != "") ? {
         "https://index.docker.io/v1/" = {
           username = var.dockerhub_username
           password = var.dockerhub_token
           email    = var.dockerhub_email
           auth     = base64encode("${var.dockerhub_username}:${var.dockerhub_token}")
         }
-      }
+      } : {}
     })
   }
 }

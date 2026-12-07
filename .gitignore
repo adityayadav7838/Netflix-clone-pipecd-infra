@@ -1,7 +1,18 @@
+# Dependencies & build outputs
+node_modules/
+Application-Code/dist/
+
+# Terraform / OpenTofu local state & plugins
 .terraform*
+.tofu*
 *.tfstate
 *.tfstate.backup
 *.tfstate.*.backup
 terraform.lock.hcl
 *.tfvars
+!*.tfvars.example
+
+# Local secrets & editor/OS lock files
+.openbao-*.json
 .~lock.*
+.DS_Store
