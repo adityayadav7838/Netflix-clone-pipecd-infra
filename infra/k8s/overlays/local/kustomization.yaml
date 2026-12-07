@@ -9,4 +9,4 @@ resources:
 images:
   - name: aditya9811/netflix-clone
     newName: aditya9811/netflix-clone
-    newTag: v1.0.0 
+    newTag: a81df58
