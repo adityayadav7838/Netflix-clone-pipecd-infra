@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kiro Netflix-Clone GitOps & Infra Architecture Explorer</title>
+  <title>Kiro Netflix-Clone Production GitOps & Infra Architecture Explorer</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
@@ -89,9 +89,7 @@
     /* =========================================================================
        2. GLOBAL BASE & SEMANTIC SURFACE CLASSES
        ========================================================================= */
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       background-color: var(--bg-canvas);
@@ -135,15 +133,12 @@
       transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
-    .theme-control:hover {
-      background-color: var(--bg-control-hover);
-    }
+    .theme-control:hover { background-color: var(--bg-control-hover); }
 
     .theme-text-primary { color: var(--text-primary); }
     .theme-text-secondary { color: var(--text-secondary); }
     .theme-text-muted { color: var(--text-muted); }
 
-    /* Theme Switcher Pill Styling */
     .theme-switcher {
       display: inline-flex;
       align-items: center;
@@ -166,9 +161,7 @@
       transition: all 0.2s ease;
     }
 
-    .theme-switcher button:hover {
-      color: var(--text-primary);
-    }
+    .theme-switcher button:hover { color: var(--text-primary); }
 
     .theme-switcher button.active-theme-btn {
       background-color: var(--bg-control);
@@ -177,16 +170,13 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
     }
 
-    /* Node Cards */
     .node-card {
       background-color: var(--bg-card);
       box-shadow: var(--card-shadow);
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
     }
 
-    .node-card:hover {
-      transform: translateY(-2px);
-    }
+    .node-card:hover { transform: translateY(-2px); }
 
     /* High-Contrast Light Mode Accent Adjustments */
     [data-theme="light"] .accent-sky-title     { color: #0369a1 !important; }
@@ -198,6 +188,8 @@
     [data-theme="light"] .accent-fuchsia-title { color: #a21caf !important; }
     [data-theme="light"] .accent-indigo-title  { color: #4338ca !important; }
     [data-theme="light"] .accent-purple-title  { color: #7e22ce !important; }
+    [data-theme="light"] .accent-violet-title  { color: #6d28d9 !important; }
+    [data-theme="light"] .accent-rose-title    { color: #be123c !important; }
 
     [data-theme="light"] .subgraph-badge {
       background-color: #ffffff !important;
@@ -207,9 +199,12 @@
     [data-theme="light"] .flow-pill-amber   { background-color: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
     [data-theme="light"] .flow-pill-cyan    { background-color: #cffafe !important; border-color: #06b6d4 !important; color: #155e75 !important; }
     [data-theme="light"] .flow-pill-emerald { background-color: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; }
+    [data-theme="light"] .flow-pill-violet  { background-color: #ede9fe !important; border-color: #8b5cf6 !important; color: #5b21b6 !important; }
+    [data-theme="light"] .flow-pill-rose    { background-color: #ffe4e6 !important; border-color: #f43f5e !important; color: #9f1239 !important; }
     [data-theme="light"] .flow-pill-fuchsia { background-color: #fae8ff !important; border-color: #d946ef !important; color: #86198f !important; }
 
     [data-theme="light"] .glue-emerald { background-color: #ecfdf5 !important; border-color: #6ee7b7 !important; }
+    [data-theme="light"] .glue-violet  { background-color: #f5f3ff !important; border-color: #c4b5fd !important; }
     [data-theme="light"] .glue-fuchsia { background-color: #fdf4ff !important; border-color: #f0abfc !important; }
 
     [data-theme="light"] .code-snippet {
@@ -217,11 +212,8 @@
       font-weight: 500;
     }
 
-    /* Animated edge flow */
     @keyframes dashFlow {
-      to {
-        stroke-dashoffset: -28;
-      }
+      to { stroke-dashoffset: -28; }
     }
 
     .edge-animated {
@@ -233,82 +225,78 @@
       transition: opacity 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
     }
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: var(--bg-panel-solid);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--border-strong);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--text-muted);
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-panel-solid); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
   </style>
 </head>
 <body class="h-screen w-screen flex flex-col font-sans antialiased">
 
   <!-- TOP NAVIGATION, FLOW CONTROLS & THEME SWITCHER -->
-  <header class="z-30 theme-panel backdrop-blur-md border-b px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+  <header class="z-30 theme-panel backdrop-blur-md border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shadow-lg">
     <div class="flex items-center gap-3">
-      <!-- <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-purple-600 to-cyan-500 flex items-center justify-center shadow-md shadow-purple-500/20 shrink-0">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-        </svg>
-      </div> -->
       <div class="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0 bg-black/40">
-              <img src="logo192.png" alt="Netflix Logo" class="w-full h-full object-contain" />
+        <img src="logo192.png" alt="Netflix Logo" class="w-full h-full object-contain" />
       </div>
 
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight theme-text-primary">Kiro Netflix-Clone GitOps Architecture</h1>
-          <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono bg-purple-500/15 text-purple-300 accent-purple-title border border-purple-500/30">
-            kind + PipeCD + OpenTofu
+          <h1 class="text-sm sm:text-base font-bold tracking-tight theme-text-primary">Netflix-Clone Production Kubernetes &amp; GitOps Explorer</h1>
+          <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono bg-purple-500/15 text-purple-300 accent-purple-title border border-purple-500/30">
+            kind + OpenTofu + PipeCD + Wolfi/apko + OpenBao/ESO + OTel/OpenObserve
           </span>
         </div>
-        <p class="text-xs theme-text-muted">Interactive Architecture Blueprint &bull; Click nodes to inspect or select a flow</p>
+        <p class="text-xs theme-text-muted">Full Production Platform Blueprint &bull; Click any node or select one of the 6 workflows</p>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+    <div class="flex flex-wrap items-center gap-2">
       <!-- KEY FLOW SELECTOR PILLS -->
       <div class="flex flex-wrap items-center gap-1.5">
         <button onclick="setFlow('all')" id="btn-flow-all"
-          class="flow-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border theme-control shadow-sm">
+          class="flow-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all border theme-control shadow-sm">
           Show All
         </button>
 
         <button onclick="setFlow('flow1')" id="btn-flow-flow1"
-          class="flow-btn flow-pill-amber px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-amber-500/35 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 flex items-center gap-1.5">
+          class="flow-btn flow-pill-amber px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border border-amber-500/35 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span>1. Bootstrap</span>
         </button>
 
         <button onclick="setFlow('flow2')" id="btn-flow-flow2"
-          class="flow-btn flow-pill-cyan px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-cyan-500/35 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 flex items-center gap-1.5">
+          class="flow-btn flow-pill-cyan px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border border-cyan-500/35 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-          <span>2. Image Build</span>
+          <span>2. Wolfi CI</span>
         </button>
 
         <button onclick="setFlow('flow3')" id="btn-flow-flow3"
-          class="flow-btn flow-pill-emerald px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 flex items-center gap-1.5">
+          class="flow-btn flow-pill-emerald px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>3. GitOps Deploy</span>
+          <span>3. GitOps &amp; Traffic</span>
         </button>
 
         <button onclick="setFlow('flow4')" id="btn-flow-flow4"
-          class="flow-btn flow-pill-fuchsia px-3 py-1.5 rounded-lg text-xs font-medium transition-all border border-fuchsia-500/35 bg-fuchsia-500/10 text-fuchsia-300 hover:bg-fuchsia-500/20 flex items-center gap-1.5">
+          class="flow-btn flow-pill-violet px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border border-violet-500/35 bg-violet-500/10 text-violet-300 hover:bg-violet-500/20 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+          <span>4. OpenBao Secrets</span>
+        </button>
+
+        <button onclick="setFlow('flow5')" id="btn-flow-flow5"
+          class="flow-btn flow-pill-rose px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span>5. OTel &amp; Debug UI</span>
+        </button>
+
+        <button onclick="setFlow('flow6')" id="btn-flow-flow6"
+          class="flow-btn flow-pill-fuchsia px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border border-fuchsia-500/35 bg-fuchsia-500/10 text-fuchsia-300 hover:bg-fuchsia-500/20 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
-          <span>4. AI Governance</span>
+          <span>6. AI Governance</span>
         </button>
       </div>
 
-      <!-- THEME MODE SWITCHER (DEFAULT / DARK / LIGHT) -->
+      <!-- THEME MODE SWITCHER -->
       <div class="theme-switcher" role="group" aria-label="Theme Mode">
         <button id="theme-btn-default" onclick="setTheme('default')" title="Midnight Navy Default Theme">Default</button>
         <button id="theme-btn-dark" onclick="setTheme('dark')" title="Pure Pitch Black Dark Theme">Dark</button>
@@ -326,17 +314,21 @@
       <!-- FLOATING CORE GLUE FILES CARD (TOP LEFT) -->
       <div class="absolute top-3 left-3 z-20 max-w-xs sm:max-w-sm theme-panel backdrop-blur-md border rounded-xl p-3 shadow-xl pointer-events-auto">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-mono uppercase tracking-wider theme-text-muted font-semibold">Core Glue Files</span>
+          <span class="text-[11px] font-mono uppercase tracking-wider theme-text-muted font-semibold">Core Platform Entrypoints</span>
           <button onclick="toggleLegend()" class="text-[11px] text-cyan-400 accent-cyan-title hover:underline font-medium" id="legend-toggle-btn">Hide</button>
         </div>
         <div id="legend-body" class="space-y-1.5 text-xs">
           <div class="glue-emerald flex items-start gap-2 bg-emerald-950/40 border border-emerald-500/25 rounded-lg p-2 cursor-pointer hover:border-emerald-400/60 transition" onclick="selectNode('OVERLAY_LOCAL')">
-            <span class="text-emerald-400 accent-emerald-title font-mono font-bold">.pipe.yaml</span>
-            <span class="theme-text-secondary text-[11px] leading-tight">Tells PipeCD what to deploy, where, and in what Canary order.</span>
+            <span class="text-emerald-400 accent-emerald-title font-mono font-bold shrink-0">.pipe.yaml</span>
+            <span class="theme-text-secondary text-[11px] leading-tight">PipeCD watches <code>overlays/local/</code> and runs Canary + 10m Approval rollout.</span>
+          </div>
+          <div class="glue-violet flex items-start gap-2 bg-violet-950/40 border border-violet-500/25 rounded-lg p-2 cursor-pointer hover:border-violet-400/60 transition" onclick="selectNode('ESO')">
+            <span class="text-violet-400 accent-violet-title font-mono font-bold shrink-0">ExternalSecret</span>
+            <span class="theme-text-secondary text-[11px] leading-tight">Syncs TMDB, DockerHub &amp; OpenObserve secrets from OpenBao into K8s.</span>
           </div>
           <div class="glue-fuchsia flex items-start gap-2 bg-fuchsia-950/40 border border-fuchsia-500/25 rounded-lg p-2 cursor-pointer hover:border-fuchsia-400/60 transition" onclick="selectNode('STEERING')">
-            <span class="text-fuchsia-400 accent-fuchsia-title font-mono font-bold">gangsta-infra.md</span>
-            <span class="theme-text-secondary text-[11px] leading-tight">Governs AI behavior with Omertà Laws &amp; Heist Pipeline phases.</span>
+            <span class="text-fuchsia-400 accent-fuchsia-title font-mono font-bold shrink-0">gangsta-infra.md</span>
+            <span class="theme-text-secondary text-[11px] leading-tight">Governs AI tasks with Omertà Laws, Response Contract &amp; Heist Pipeline.</span>
           </div>
         </div>
       </div>
@@ -366,9 +358,8 @@
             <div id="wt-step-heading" class="text-xs font-bold text-cyan-300 accent-cyan-title font-mono mb-0.5">Step Heading</div>
             <p id="wt-step-desc" class="text-xs theme-text-secondary leading-relaxed">Step description goes here.</p>
           </div>
-          <code id="wt-step-cmd" class="hidden sm:block shrink-0 px-2.5 py-1.5 rounded-lg theme-panel-solid border text-[11px] font-mono text-emerald-300 code-snippet max-w-[230px] overflow-x-auto">command</code>
+          <code id="wt-step-cmd" class="hidden sm:block shrink-0 px-2.5 py-1.5 rounded-lg theme-panel-solid border text-[11px] font-mono text-emerald-300 code-snippet max-w-[250px] overflow-x-auto">command</code>
         </div>
-        <!-- Progress dots -->
         <div id="wt-dots" class="flex items-center gap-1.5 mt-2.5 justify-center"></div>
       </div>
 
@@ -384,14 +375,11 @@
         <div id="zoom-level" class="text-[10px] font-mono text-center theme-text-muted pt-0.5">100%</div>
       </div>
 
-      <!-- TRANSFORMABLE DIAGRAM WORLD (1760 x 1140) -->
-      <div id="world" class="origin-top-left relative" style="width: 1760px; height: 1140px;">
-
-        <!-- SUBGRAPH CONTAINERS LAYER -->
+      <!-- TRANSFORMABLE DIAGRAM WORLD (2180 x 1420) -->
+      <div id="world" class="origin-top-left relative" style="width: 2180px; height: 1420px;">
         <div id="subgraphs-layer" class="absolute inset-0 pointer-events-none"></div>
 
-        <!-- SVG EDGES & ARROWS LAYER -->
-        <svg id="edges-svg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1760 1140">
+        <svg id="edges-svg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 2180 1420">
           <defs>
             <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
@@ -406,6 +394,12 @@
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10b981" />
             </marker>
             <marker id="arrow-flow4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#8b5cf6" />
+            </marker>
+            <marker id="arrow-flow5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f43f5e" />
+            </marker>
+            <marker id="arrow-flow6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d946ef" />
             </marker>
           </defs>
@@ -413,7 +407,6 @@
           <g id="edge-labels-group"></g>
         </svg>
 
-        <!-- INTERACTIVE NODES LAYER -->
         <div id="nodes-layer" class="absolute inset-0"></div>
       </div>
     </div>
@@ -437,31 +430,31 @@
 
   <script>
     // =========================================================================
-    // 1. ARCHITECTURE DATA MODEL
+    // 1. ARCHITECTURE DATA MODEL (PRODUCTION UPGRADE + OBSERVABILITY + SECRETS)
     // =========================================================================
     const SUBGRAPHS = [
       {
         id: 'DEV',
-        title: '👨‍💻 Developer Machine',
-        x: 30, y: 40, w: 320, h: 375,
+        title: '👨💻 Developer & Supply Chain Sources',
+        x: 30, y: 40, w: 360, h: 430,
         borderColor: 'border-sky-500/45',
         bgColor: 'bg-sky-500/5',
         badgeColor: 'text-sky-300 accent-sky-title bg-slate-900/90 border-sky-500/35',
-        flows: ['flow2', 'flow3']
+        flows: ['flow2', 'flow3', 'flow4', 'flow5']
       },
       {
-        id: 'BUILD',
-        title: '🐳 Build & Load',
-        x: 30, y: 445, w: 320, h: 225,
+        id: 'CI_REG',
+        title: '🚀 GitHub Actions CI & DockerHub Registry',
+        x: 30, y: 500, w: 360, h: 350,
         borderColor: 'border-cyan-500/45',
         bgColor: 'bg-cyan-500/5',
         badgeColor: 'text-cyan-300 accent-cyan-title bg-slate-900/90 border-cyan-500/35',
-        flows: ['flow2']
+        flows: ['flow2', 'flow3']
       },
       {
         id: 'TF_APPLY',
-        title: '⚙️ Terraform / OpenTofu Apply',
-        x: 30, y: 700, w: 320, h: 390,
+        title: '⚙️ Bootstrap & OpenTofu CLI',
+        x: 30, y: 880, w: 360, h: 500,
         borderColor: 'border-amber-500/45',
         bgColor: 'bg-amber-500/5',
         badgeColor: 'text-amber-300 accent-amber-title bg-slate-900/90 border-amber-500/35',
@@ -469,17 +462,17 @@
       },
       {
         id: 'REPO',
-        title: '📁 GitOps Repository',
-        x: 420, y: 40, w: 720, h: 630,
+        title: '📁 GitOps Repository (github.com/adityayadav7838/netflix-clone-pipecd-infra)',
+        x: 460, y: 40, w: 760, h: 810,
         borderColor: 'border-indigo-500/45',
         bgColor: 'bg-indigo-500/5',
         badgeColor: 'text-indigo-300 accent-indigo-title bg-slate-900/90 border-indigo-500/35',
-        flows: ['flow1', 'flow3', 'flow4']
+        flows: ['flow1', 'flow2', 'flow3', 'flow4', 'flow5', 'flow6']
       },
       {
-        id: 'TERRAFORM',
-        title: 'infra/terraform/',
-        x: 440, y: 85, w: 330, h: 350,
+        id: 'TOFU',
+        title: 'infra/tofu/ (OpenTofu >= 1.7)',
+        x: 480, y: 85, w: 345, h: 350,
         borderColor: 'border-amber-500/35',
         bgColor: 'bg-amber-500/5',
         badgeColor: 'text-amber-300 accent-amber-title bg-slate-900/90 border-amber-500/35',
@@ -487,35 +480,35 @@
       },
       {
         id: 'K8S',
-        title: 'infra/k8s/',
-        x: 790, y: 85, w: 330, h: 350,
+        title: 'infra/k8s/ (Kustomize + Platform)',
+        x: 845, y: 85, w: 355, h: 490,
         borderColor: 'border-emerald-500/35',
         bgColor: 'bg-emerald-500/5',
         badgeColor: 'text-emerald-300 accent-emerald-title bg-slate-900/90 border-emerald-500/35',
-        flows: ['flow3']
+        flows: ['flow1', 'flow3', 'flow4', 'flow5']
       },
       {
         id: 'KIRO',
-        title: '.kiro/',
-        x: 440, y: 460, w: 680, h: 190,
+        title: '.kiro/ (Specs & Steering)',
+        x: 480, y: 605, w: 720, h: 225,
         borderColor: 'border-fuchsia-500/40',
         bgColor: 'bg-fuchsia-500/5',
         badgeColor: 'text-fuchsia-300 accent-fuchsia-title bg-slate-900/90 border-fuchsia-500/35',
-        flows: ['flow4']
+        flows: ['flow6']
       },
       {
         id: 'GANGSTA',
-        title: '🤖 Gangsta AI Harness',
-        x: 420, y: 700, w: 720, h: 390,
+        title: '🤖 Gangsta AI Harness & Omertà Governance',
+        x: 460, y: 880, w: 760, h: 500,
         borderColor: 'border-fuchsia-500/45',
         bgColor: 'bg-fuchsia-500/5',
         badgeColor: 'text-fuchsia-300 accent-fuchsia-title bg-slate-900/90 border-fuchsia-500/35',
-        flows: ['flow4']
+        flows: ['flow6']
       },
       {
         id: 'PIPECD_NS',
-        title: '☸️ kind Cluster — pipecd namespace',
-        x: 1210, y: 40, w: 510, h: 155,
+        title: '☸️ kind — pipecd namespace',
+        x: 1300, y: 40, w: 840, h: 145,
         borderColor: 'border-emerald-500/45',
         bgColor: 'bg-emerald-500/5',
         badgeColor: 'text-emerald-300 accent-emerald-title bg-slate-900/90 border-emerald-500/35',
@@ -523,442 +516,591 @@
       },
       {
         id: 'PIPELINE',
-        title: '🚦 PipeCD Deployment Pipeline (.pipe.yaml)',
-        x: 1210, y: 225, w: 510, h: 310,
+        title: '🚦 PipeCD Canary Pipeline (.pipe.yaml)',
+        x: 1300, y: 210, w: 840, h: 170,
         borderColor: 'border-teal-500/45',
         bgColor: 'bg-teal-500/5',
         badgeColor: 'text-teal-300 accent-teal-title bg-slate-900/90 border-teal-500/35',
         flows: ['flow3']
       },
       {
+        id: 'PLATFORM_NS',
+        title: '🛡️ kind — Platform Services (Secrets, Observability, eBPF Debug & Cluster UI)',
+        x: 1300, y: 405, w: 840, h: 390,
+        borderColor: 'border-violet-500/45',
+        bgColor: 'bg-violet-500/5',
+        badgeColor: 'text-violet-300 accent-violet-title bg-slate-900/90 border-violet-500/35',
+        flows: ['flow1', 'flow3', 'flow4', 'flow5']
+      },
+      {
         id: 'APP_NS',
-        title: '☸️ kind Cluster — netflix-clone namespace',
-        x: 1210, y: 565, w: 510, h: 405,
+        title: '☸️ kind — netflix-clone namespace (App Runtime)',
+        x: 1300, y: 820, w: 840, h: 420,
         borderColor: 'border-blue-500/45',
         bgColor: 'bg-blue-500/5',
         badgeColor: 'text-blue-300 accent-blue-title bg-slate-900/90 border-blue-500/35',
-        flows: ['flow1', 'flow2', 'flow3']
+        flows: ['flow1', 'flow2', 'flow3', 'flow4', 'flow5']
+      },
+      {
+        id: 'CILIUM_PLAN',
+        title: '🕸️ Planned Phase 6: Cilium + Hubble eBPF CNI',
+        x: 480, y: 455, w: 345, h: 120,
+        borderColor: 'border-slate-500/45',
+        bgColor: 'bg-slate-500/5',
+        badgeColor: 'text-slate-300 bg-slate-900/90 border-slate-500/35',
+        flows: []
       }
     ];
 
     const NODES = {
+      // --- DEV & SUPPLY CHAIN ---
       CODE: {
-        id: 'CODE', group: 'DEV', x: 50, y: 85, w: 280, h: 64,
-        title: 'Application-Code/',
-        subtitle: 'React SPA + Vite + TS',
+        id: 'CODE', group: 'DEV', x: 50, y: 85, w: 320, h: 66,
+        title: 'Application-Code/src/',
+        subtitle: 'React 18 + Vite + TypeScript + MUI SPA',
         accent: 'sky',
-        flows: ['flow2'],
-        path: 'Application-Code/',
-        role: 'Frontend Netflix Clone single-page application built with React, Vite, and TypeScript.',
-        details: 'Contains components, TMDB API service integration, and Vite build config. Compiled into static assets served by Nginx.',
-        snippet: `npm run build\n# Outputs static bundle to dist/\n# Consumes VITE_TMDB_V3_API_KEY at build time`
-      },
-      APIKEY: {
-        id: 'APIKEY', group: 'DEV', x: 50, y: 162, w: 280, h: 64,
-        title: 'TMDB_V3_API_KEY',
-        subtitle: '(env var or empty)',
-        accent: 'sky',
-        flows: ['flow2'],
-        path: '.env / Docker build-arg',
-        role: 'Optional TMDB v3 API key injected during Docker image build.',
-        details: 'Passed as a build argument into the Vite build stage so movie posters and metadata render if provided, or falls back gracefully if empty.',
-        snippet: `docker build \\\n  --build-arg TMDB_V3_API_KEY=$TMDB_V3_API_KEY \\\n  -t aditya9811/netflix-clone:latest .`
+        flows: ['flow2', 'flow3'],
+        path: 'Application-Code/src/',
+        role: 'Netflix Clone frontend SPA consuming TMDB v3 API directly from the user browser.',
+        details: 'Compiled with placeholder "__TMDB_V3_API_KEY__" at build time so zero secrets enter the image. API key is injected dynamically at pod startup.',
+        snippet: `VITE_APP_TMDB_V3_API_KEY="__TMDB_V3_API_KEY__"\nVITE_APP_API_ENDPOINT_URL="https://api.themoviedb.org/3"`
       },
       DOCKERFILE: {
-        id: 'DOCKERFILE', group: 'DEV', x: 50, y: 239, w: 280, h: 64,
-        title: 'Dockerfile',
-        subtitle: 'multi-stage build',
-        accent: 'sky',
-        flows: ['flow2'],
+        id: 'DOCKERFILE', group: 'DEV', x: 50, y: 164, w: 320, h: 72,
+        title: 'Dockerfile + nginx.conf + entrypoint.sh',
+        subtitle: 'node:20-alpine -> Wolfi nginx-stable (user nobody)',
+        accent: 'cyan',
+        flows: ['flow2', 'flow4', 'flow5'],
         path: 'Application-Code/Dockerfile',
-        role: 'Multi-stage container definition (Node builder -> Nginx runtime).',
-        details: 'Stage 1 installs dependencies and builds the Vite bundle. Stage 2 copies dist/ into lightweight nginx:stable-alpine for fast local kind execution.',
-        snippet: `FROM node:20-alpine AS builder\nWORKDIR /app\nCOPY . .\nRUN npm ci && npm run build\n\nFROM nginx:stable-alpine\nCOPY --from=builder /app/dist /usr/share/nginx/html`
+        role: 'Multi-stage hardened Wolfi container build with structured JSON logging and runtime secret injection.',
+        details: 'Stage 1 builds dist/. Stage 2 uses cgr.dev/chainguard/wolfi-base with nginx-stable (1.30.2-r0). nginx.conf runs workers as nobody using /tmp paths and emits JSON access logs to /dev/stdout.',
+        snippet: `FROM cgr.dev/chainguard/wolfi-base:latest\nRUN apk add --no-cache nginx-stable nginx-stable-config busybox\nCOPY --from=builder /app/dist .\nCOPY nginx.conf /etc/nginx/nginx.conf\nENTRYPOINT ["/entrypoint.sh"]`
+      },
+      APKO: {
+        id: 'APKO', group: 'DEV', x: 50, y: 249, w: 320, h: 68,
+        title: 'apko + Wolfi Base Spec',
+        subtitle: 'wolfi-nginx.apko.yaml -> 12MB OCI + SPDX SBOM',
+        accent: 'cyan',
+        flows: ['flow2'],
+        path: 'infra/apko/wolfi-nginx.apko.yaml',
+        role: 'Declarative, daemonless Wolfi OCI builder generating verifiable SPDX SBOMs (sbom-x86_64.spdx.json).',
+        details: 'Pins Wolfi APK packages (wolfi-baselayout, ca-certificates-bundle, nginx-stable, busybox) with /usr/bin/nginx entrypoint. Run in CI and locally without Docker daemon.',
+        snippet: `apko build infra/apko/wolfi-nginx.apko.yaml \\\n  aditya9811/wolfi-nginx:local /tmp/wolfi-nginx.tar \\\n  --sbom-path /tmp/wolfi-sbom`
+      },
+      WERF: {
+        id: 'WERF', group: 'DEV', x: 50, y: 330, w: 320, h: 58,
+        title: 'werf.yaml (v2.85.0)',
+        subtitle: 'GitOps content-digest builder config',
+        accent: 'cyan',
+        flows: ['flow2'],
+        path: 'werf.yaml',
+        role: 'Enforces Git-tracked reproducible builds and eliminates mutable :latest tags.',
+        details: 'Validates via werf config render --dev and ties Application-Code/Dockerfile cleanly to Git commits.',
+        snippet: `project: netflix-clone\nconfigVersion: 1\n---\nimage: netflix-clone\ndockerfile: Application-Code/Dockerfile`
       },
       GIT: {
-        id: 'GIT', group: 'DEV', x: 50, y: 316, w: 280, h: 64,
-        title: 'Git Push',
-        subtitle: 'manifest/config change',
+        id: 'GIT', group: 'DEV', x: 50, y: 400, w: 320, h: 56,
+        title: 'Git Push to main',
+        subtitle: 'Triggers CI or PipeCD sync',
         accent: 'emerald',
-        flows: ['flow3'],
+        flows: ['flow2', 'flow3'],
         path: 'git push origin main',
-        role: 'Triggers the GitOps deployment loop whenever Kubernetes manifests or .pipe.yaml change.',
-        details: 'Instead of running kubectl apply manually, pushing declarative changes to Git lets PipeCD detect drift and execute a safe Canary rollout.',
-        snippet: `git add infra/k8s/overlays/local/\ngit commit -m "chore: update image tag / replicas"\ngit push origin main`
+        role: 'Single source of truth trigger for CI builds (Application-Code/**) and GitOps sync (infra/k8s/overlays/local/**).',
+        details: 'Every code push kicks off GitHub Actions CI; CI commits the new immutable image SHA back to main for PipeCD.',
+        snippet: `git add -A && git commit -m "feat: update app"\ngit push origin main`
       },
-      DOCKERBUILD: {
-        id: 'DOCKERBUILD', group: 'BUILD', x: 50, y: 490, w: 280, h: 68,
-        title: 'docker build',
-        subtitle: '-t aditya9811/netflix-clone:latest',
+
+      // --- CI & REGISTRY ---
+      GH_CI: {
+        id: 'GH_CI', group: 'CI_REG', x: 50, y: 545, w: 320, h: 92,
+        title: 'GitHub Actions: ci.yaml',
+        subtitle: 'apko SBOM -> Buildx Wolfi -> Push -> SHA Commit',
         accent: 'cyan',
-        flows: ['flow2'],
-        path: 'Local Docker Daemon',
-        role: 'Builds the local container image tagged aditya9811/netflix-clone:latest.',
-        details: 'Creates the immutable artifact locally so you do not need to push to DockerHub during local kind development.',
-        snippet: `docker build -t aditya9811/netflix-clone:latest ./Application-Code`
+        flows: ['flow2', 'flow3'],
+        path: '.github/workflows/ci.yaml',
+        role: 'Automated CI pipeline building Wolfi runtime, uploading SPDX SBOM artifacts, pushing to DockerHub, and bumping kustomization.yaml.',
+        details: 'Installs apko v1.5.8, builds Wolfi SBOM, authenticates with DOCKERHUB_USERNAME/TOKEN, pushes :<7-char-sha> + :latest, and commits updated kustomization.yaml to main.',
+        snippet: `sed -i "s|newTag:.*|newTag: \${{ steps.vars.outputs.sha }}|" \\\n  infra/k8s/overlays/local/kustomization.yaml\ngit commit -m "ci: update netflix-clone image tag"`
       },
-      KINDLOAD: {
-        id: 'KINDLOAD', group: 'BUILD', x: 50, y: 576, w: 280, h: 68,
-        title: 'kind load docker-image',
-        subtitle: '--name <cluster>',
+      GH_INFRA_VAL: {
+        id: 'GH_INFRA_VAL', group: 'CI_REG', x: 50, y: 650, w: 320, h: 66,
+        title: 'GitHub Actions: infra-validate.yml',
+        subtitle: 'tofu fmt/validate + kubectl kustomize (all envs)',
+        accent: 'amber',
+        flows: ['flow1', 'flow2'],
+        path: '.github/workflows/infra-validate.yml',
+        role: 'PR and push quality gate validating OpenTofu HCL and all 3 Kustomize overlays.',
+        details: 'Runs tofu fmt -check -recursive, tofu validate on dev/staging/prod, and kubectl kustomize on local/staging/prod.',
+        snippet: `tofu fmt -check -recursive infra/tofu\ntofu validate && kubectl kustomize infra/k8s/overlays/prod`
+      },
+      DOCKERHUB: {
+        id: 'DOCKERHUB', group: 'CI_REG', x: 50, y: 730, w: 320, h: 100,
+        title: 'DockerHub Registry',
+        subtitle: 'aditya9811/netflix-clone:<7-char-sha> (19.7 MB)',
         accent: 'cyan',
-        flows: ['flow2'],
-        path: 'kind node containerd',
-        role: 'Sideloads the locally built Docker image directly into kind’s containerd runtime.',
-        details: 'Bridges the gap between your host Docker daemon and the kind Kubernetes nodes, enabling imagePullPolicy: Never.',
-        snippet: `kind load docker-image aditya9811/netflix-clone:latest --name netflix-cluster`
+        flows: ['flow2', 'flow3'],
+        path: 'docker.io/aditya9811/netflix-clone',
+        role: 'Stores immutable SHA-tagged Wolfi NGINX images pulled directly by kind containerd.',
+        details: 'Eliminates local kind load docker-image. Public pull works anonymously; private/rate-limit-free pulls use Secret/dockerhub-credentials synced from OpenBao.',
+        snippet: `# Live verified Wolfi image:\naditya9811/netflix-clone:047b04d`
+      },
+
+      // --- BOOTSTRAP & OPENTOFU CLI ---
+      KIND_CFG: {
+        id: 'KIND_CFG', group: 'TF_APPLY', x: 50, y: 925, w: 320, h: 72,
+        title: 'kind Cluster + cluster-config.yaml',
+        subtitle: 'extraPortMappings: 80->8080, 30236->9090',
+        accent: 'amber',
+        flows: ['flow1', 'flow3'],
+        path: 'infra/kind/cluster-config.yaml',
+        role: 'Reproducible local Kubernetes cluster mapping Ingress (80->8080) and PipeCD UI (30236->9090) directly to localhost.',
+        details: 'Eliminates manual kubectl port-forward commands.',
+        snippet: `kind create cluster --name pipecd-lab \\\n  --config infra/kind/cluster-config.yaml`
+      },
+      BOOTSTRAP: {
+        id: 'BOOTSTRAP', group: 'TF_APPLY', x: 50, y: 1010, w: 320, h: 76,
+        title: 'infra/scripts/bootstrap.sh',
+        subtitle: '1-command fresh-clone setup (--with-platform)',
+        accent: 'amber',
+        flows: ['flow1'],
+        path: 'infra/scripts/bootstrap.sh',
+        role: 'Idempotent bootstrap script for any new developer cloning the repository.',
+        details: 'Creates kind cluster, installs ingress-nginx, runs OpenTofu apply, and with --with-platform installs Headlamp, Gadget, OpenBao, ESO, OpenObserve, and OTel Collector.',
+        snippet: `./infra/scripts/bootstrap.sh \\\n  --tmdb-api-key "<key>" --with-platform`
       },
       TFINIT: {
-        id: 'TFINIT', group: 'TF_APPLY', x: 50, y: 745, w: 280, h: 64,
-        title: 'terraform init',
-        subtitle: 'Initialize providers & modules',
+        id: 'TFINIT', group: 'TF_APPLY', x: 50, y: 1100, w: 320, h: 58,
+        title: 'tofu init & tofu validate',
+        subtitle: 'OpenTofu v1.11.14 (required >= 1.7)',
         accent: 'amber',
         flows: ['flow1'],
-        path: 'infra/terraform/envs/dev',
-        role: 'Downloads the Kubernetes provider and links the local modules/namespace module.',
-        details: 'First step of the OpenTofu / Terraform bootstrap workflow.',
-        snippet: `cd infra/terraform/envs/dev && terraform init`
-      },
-      TFVAL: {
-        id: 'TFVAL', group: 'TF_APPLY', x: 50, y: 826, w: 280, h: 64,
-        title: 'terraform validate',
-        subtitle: 'Verify HCL syntax & types',
-        accent: 'amber',
-        flows: ['flow1'],
-        path: 'infra/terraform/envs/dev',
-        role: 'Validates HCL configuration consistency before touching the cluster.',
-        details: 'Enforced by Gangsta AI Law 2 (Rule of Truth): never assume HCL works without validating.',
-        snippet: `terraform validate`
+        path: 'infra/tofu/envs/dev',
+        role: 'Initializes kubernetes + null providers and validates HCL syntax across dev/staging/prod.',
+        details: 'Enforced by Gangsta Law 2 (Rule of Truth).',
+        snippet: `cd infra/tofu/envs/dev && tofu init && tofu validate`
       },
       TFPLAN: {
-        id: 'TFPLAN', group: 'TF_APPLY', x: 50, y: 907, w: 280, h: 64,
-        title: 'terraform plan',
-        subtitle: 'Preview cluster state diff',
+        id: 'TFPLAN', group: 'TF_APPLY', x: 50, y: 1172, w: 320, h: 58,
+        title: 'tofu plan',
+        subtitle: 'Preview namespace, secrets & Kustomize diff',
         accent: 'amber',
         flows: ['flow1'],
-        path: 'infra/terraform/envs/dev',
-        role: 'Computes the execution plan showing namespace and Kubernetes Secrets to be created.',
-        details: 'Allows reviewing exact resource mutations prior to applying.',
-        snippet: `terraform plan -out=tfplan`
+        path: 'infra/tofu/envs/dev',
+        role: 'Previews state changes before applying to kind-pipecd-lab.',
+        details: 'Uses local kubeconfig (~/.kube/config) with zero cloud credentials.',
+        snippet: `tofu plan`
       },
       TFAPPLY: {
-        id: 'TFAPPLY', group: 'TF_APPLY', x: 50, y: 988, w: 280, h: 64,
-        title: 'terraform apply',
-        subtitle: 'Provision namespace & secrets',
+        id: 'TFAPPLY', group: 'TF_APPLY', x: 50, y: 1244, w: 320, h: 112,
+        title: 'tofu apply',
+        subtitle: 'Provisions namespace, base secrets & Kustomize',
         accent: 'amber',
         flows: ['flow1'],
-        path: 'infra/terraform/envs/dev',
-        role: 'Executes envs/dev/main.tf against your local kind kubeconfig.',
-        details: 'One-time bootstrap that establishes the foundational namespace and sensitive credentials before PipeCD deploys workloads.',
-        snippet: `terraform apply tfplan`
+        path: 'infra/tofu/envs/dev/main.tf',
+        role: 'Applies envs/dev/main.tf to provision netflix-clone namespace, tmdb-api-key (fixed non-double-base64), conditional dockerhub-credentials, and Kustomize local overlay.',
+        details: 'Safely handles empty DockerHub creds by emitting {"auths":{}} so public image pulls never fail with 401 on fresh clones.',
+        snippet: `tofu apply -auto-approve`
       },
+
+      // --- REPO: OPENTOFU ---
       TFMOD: {
-        id: 'TFMOD', group: 'TERRAFORM', x: 460, y: 125, w: 290, h: 78,
+        id: 'TFMOD', group: 'TOFU', x: 500, y: 125, w: 305, h: 74,
         title: 'modules/namespace/',
         subtitle: 'main.tf, variables.tf, outputs.tf, versions.tf',
         accent: 'amber',
         flows: ['flow1'],
-        path: 'infra/terraform/modules/namespace/',
-        role: 'Reusable Terraform/OpenTofu module for provisioning isolated app namespaces and secrets.',
-        details: 'Standardizes labels, annotations, and secret structures across dev, staging, and prod.',
-        snippet: `resource "kubernetes_namespace" "this" {\n  metadata {\n    name = var.namespace_name\n  }\n}`
+        path: 'infra/tofu/modules/namespace/',
+        role: 'Reusable OpenTofu module creating isolated Kubernetes namespaces with environment & managed-by=tofu labels.',
+        details: 'Shared DRY primitive consumed by dev, staging, and prod environment roots.',
+        snippet: `resource "kubernetes_namespace" "this" {\n  metadata {\n    name   = var.namespace_name\n    labels = { environment = var.environment, managed-by = "tofu" }\n  }\n}`
       },
       TFDEV: {
-        id: 'TFDEV', group: 'TERRAFORM', x: 460, y: 222, w: 290, h: 66,
-        title: 'envs/dev/main.tf',
-        subtitle: '→ namespace + secrets',
+        id: 'TFDEV', group: 'TOFU', x: 500, y: 212, w: 305, h: 86,
+        title: 'envs/dev/main.tf + tfvars.example',
+        subtitle: 'namespace + tmdb_api_key + dockerhub_credentials + kustomize',
         accent: 'amber',
         flows: ['flow1'],
-        path: 'infra/terraform/envs/dev/main.tf',
-        role: 'Dev environment root module instantiating netflix-clone namespace, tmdb-api-key, and dockerhub-credentials.',
-        details: 'Directly targeted during local kind bootstrap.',
-        snippet: `module "netflix_ns" {\n  source         = "../../modules/namespace"\n  namespace_name = "netflix-clone"\n}`
+        path: 'infra/tofu/envs/dev/main.tf',
+        role: 'Dev root module targeting kind-pipecd-lab.',
+        details: 'Fixes double-base64 encoding on TMDB_V3_API_KEY and conditionally builds .dockerconfigjson.',
+        snippet: `TMDB_V3_API_KEY = var.tmdb_api_key\nauths = (var.dockerhub_username != "" && var.dockerhub_token != "") ? {...} : {}`
       },
       TFSTG: {
-        id: 'TFSTG', group: 'TERRAFORM', x: 460, y: 302, w: 290, h: 52,
+        id: 'TFSTG', group: 'TOFU', x: 500, y: 310, w: 305, h: 52,
         title: 'envs/staging/main.tf',
-        subtitle: 'Staging environment root',
+        subtitle: 'netflix-clone-staging namespace root',
         accent: 'amber',
         flows: ['flow1'],
-        path: 'infra/terraform/envs/staging/main.tf',
-        role: 'Environment parity configuration for staging.',
-        details: 'Calls the shared modules/namespace module with staging variables.',
-        snippet: `module "netflix_ns" {\n  source         = "../../modules/namespace"\n  namespace_name = "netflix-clone-staging"\n}`
+        path: 'infra/tofu/envs/staging/main.tf',
+        role: 'Staging OpenTofu environment root with isolated state.',
+        details: 'Calls modules/namespace with environment = "staging".',
+        snippet: `module "namespace" {\n  source = "../../modules/namespace"\n  namespace_name = "netflix-clone-staging"\n}`
       },
       TFPRD: {
-        id: 'TFPRD', group: 'TERRAFORM', x: 460, y: 366, w: 290, h: 52,
+        id: 'TFPRD', group: 'TOFU', x: 500, y: 372, w: 305, h: 52,
         title: 'envs/prod/main.tf',
-        subtitle: 'Production environment root',
+        subtitle: 'netflix-clone-prod namespace root',
         accent: 'amber',
         flows: ['flow1'],
-        path: 'infra/terraform/envs/prod/main.tf',
-        role: 'Environment parity configuration for production.',
-        details: 'Calls the shared modules/namespace module with production variables.',
-        snippet: `module "netflix_ns" {\n  source         = "../../modules/namespace"\n  namespace_name = "netflix-clone-prod"\n}`
+        path: 'infra/tofu/envs/prod/main.tf',
+        role: 'Production OpenTofu environment root with isolated state.',
+        details: 'Calls modules/namespace with environment = "prod".',
+        snippet: `module "namespace" {\n  source = "../../modules/namespace"\n  namespace_name = "netflix-clone-prod"\n}`
       },
+
+      // --- PLANNED PHASE 6 ---
+      CILIUM_BOX: {
+        id: 'CILIUM_BOX', group: 'CILIUM_PLAN', x: 500, y: 495, w: 305, h: 66,
+        title: 'Cilium + Hubble + L7 NetworkPolicy',
+        subtitle: 'Planned cluster reset (disableDefaultCNI: true)',
+        accent: 'sky',
+        flows: [],
+        path: 'docs/NETFLIX_CLONE_INFRA_COMPLETE_NOTES.md §6',
+        role: 'Scheduled final phase: swaps kindnet for Cilium eBPF CNI, enables Hubble flow UI, and restricts ingress to HTTP GET/HEAD on port 80.',
+        details: 'Kept last so recreating kind with disableDefaultCNI: true does not wipe live PipeCD/OpenBao state prematurely.',
+        snippet: `helm install cilium cilium/cilium -n kube-system \\\n  --set kubeProxyReplacement=true --set hubble.ui.enabled=true`
+      },
+
+      // --- REPO: K8S ---
       BASE: {
-        id: 'BASE', group: 'K8S', x: 810, y: 125, w: 290, h: 86,
-        title: 'base/',
-        subtitle: 'namespace.yaml, deployment.yaml, service.yaml, kustomization.yaml',
+        id: 'BASE', group: 'K8S', x: 865, y: 125, w: 315, h: 100,
+        title: 'base/ (Deployment + ClusterIP + Ingress)',
+        subtitle: 'Probes, 50m/64Mi..200m/128Mi limits, imagePullPolicy: Always',
         accent: 'emerald',
         flows: ['flow3'],
         path: 'infra/k8s/base/',
-        role: 'Canonical Kustomize base manifests defining the Deployment and NodePort Service.',
-        details: 'Environment-agnostic base resources patched by local, staging, or prod overlays.',
-        snippet: `apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - deployment.yaml\n  - service.yaml`
+        role: 'Production-hardened base manifests: Deployment (liveness/readiness probes, CPU/memory limits), ClusterIP Service, and Ingress (netflix-clone.local).',
+        details: 'secret.yaml is excluded from base/kustomization.yaml so PipeCD never overwrites live secrets managed by OpenBao/ESO.',
+        snippet: `resources:\n  - namespace.yaml\n  - deployment.yaml  # probes + limits + Always\n  - service.yaml     # ClusterIP\n  - ingress.yaml     # host: netflix-clone.local`
       },
       OVERLAY_LOCAL: {
-        id: 'OVERLAY_LOCAL', group: 'K8S', x: 810, y: 226, w: 290, h: 72,
-        title: 'overlays/local/',
-        subtitle: 'kustomization.yaml + .pipe.yaml ◀ PipeCD watches',
+        id: 'OVERLAY_LOCAL', group: 'K8S', x: 865, y: 238, w: 315, h: 86,
+        title: 'overlays/local/ + .pipe.yaml',
+        subtitle: 'newTag: 047b04d ◀ PipeCD watches & CI bumps',
         accent: 'emerald',
-        flows: ['flow3'],
+        flows: ['flow2', 'flow3'],
         path: 'infra/k8s/overlays/local/.pipe.yaml',
-        role: 'Local kind overlay AND PipeCD pipeline definition (.pipe.yaml).',
-        details: 'Piped Agent continuously monitors this directory. Contains local patches (imagePullPolicy: Never) and the 4-stage Canary deployment pipeline.',
-        snippet: `apiVersion: pipecd.dev/v1beta1\nkind: KubernetesApp\nspec:\n  pipeline:\n    stages:\n      - name: K8S_CANARY_ROLLOUT\n      - name: WAIT_APPROVAL\n      - name: K8S_PRIMARY_ROLLOUT\n      - name: K8S_CANARY_CLEAN`
+        role: 'PipeCD-watched GitOps directory pinning the exact immutable Wolfi image SHA and defining the 4-stage Canary pipeline.',
+        details: 'Updated automatically by .github/workflows/ci.yaml on every app push.',
+        snippet: `images:\n  - name: aditya9811/netflix-clone\n    newName: aditya9811/netflix-clone\n    newTag: 047b04d`
       },
-      OVERLAY_STG: {
-        id: 'OVERLAY_STG', group: 'K8S', x: 810, y: 310, w: 290, h: 48,
-        title: 'overlays/staging/',
-        subtitle: 'kustomization.yaml',
-        accent: 'emerald',
-        flows: ['flow3'],
-        path: 'infra/k8s/overlays/staging/kustomization.yaml',
-        role: 'Kustomize overlay for staging environment.',
-        details: 'Inherits from infra/k8s/base/ with staging-specific replica counts or image tags.',
-        snippet: `bases:\n  - ../../base`
-      },
-      OVERLAY_PRD: {
-        id: 'OVERLAY_PRD', group: 'K8S', x: 810, y: 368, w: 290, h: 48,
-        title: 'overlays/prod/',
-        subtitle: 'kustomization.yaml',
+      OVERLAY_STG_PRD: {
+        id: 'OVERLAY_STG_PRD', group: 'K8S', x: 865, y: 336, w: 315, h: 66,
+        title: 'overlays/{staging,prod}/',
+        subtitle: 'Fixed aditya9811/netflix-clone image transformers',
         accent: 'emerald',
         flows: ['flow3'],
         path: 'infra/k8s/overlays/prod/kustomization.yaml',
-        role: 'Kustomize overlay for production environment.',
-        details: 'Inherits from infra/k8s/base/ with production hardening.',
-        snippet: `bases:\n  - ../../base`
+        role: 'Environment overlays inheriting base/ with staging and prod tags.',
+        details: 'Validated on every push by .github/workflows/infra-validate.yml.',
+        snippet: `images:\n  - name: aditya9811/netflix-clone\n    newTag: prod`
       },
+      PLATFORM_DIR: {
+        id: 'PLATFORM_DIR', group: 'K8S', x: 865, y: 416, w: 315, h: 142,
+        title: 'infra/k8s/platform/',
+        subtitle: 'headlamp/ • gadget/ • openbao/ • eso/ • observability/',
+        accent: 'violet',
+        flows: ['flow1', 'flow4', 'flow5'],
+        path: 'infra/k8s/platform/',
+        role: 'Declarative Helm values and CR manifests for all cluster platform tools—kept outside PipeCD’s app overlay path.',
+        details: 'Contains values.yaml for Headlamp, Gadget, OpenBao, ESO, OpenObserve, OTel Collector plus ClusterSecretStore and ExternalSecret YAML.',
+        snippet: `infra/k8s/platform/\n├── headlamp/values.yaml\n├── gadget/values.yaml\n├── openbao/values.yaml\n├── eso/{values.yaml,cluster-secret-store.yaml,external-secrets-netflix-clone.yaml}\n└── observability/{openobserve-*,otel-collector-values.yaml}`
+      },
+
+      // --- KIRO & GANGSTA GOVERNANCE ---
       SPEC: {
-        id: 'SPEC', group: 'KIRO', x: 460, y: 505, w: 325, h: 120,
-        title: 'specs/netflix-clone-pipecd-infra/',
-        subtitle: 'requirements.md • design.md • tasks.md',
+        id: 'SPEC', group: 'KIRO', x: 500, y: 650, w: 350, h: 155,
+        title: '.kiro/specs/ (Base + Prod Upgrade)',
+        subtitle: 'netflix-clone-pipecd-infra & netflix-clone-prod-upgrade',
         accent: 'fuchsia',
-        flows: ['flow4'],
-        path: '.kiro/specs/netflix-clone-pipecd-infra/',
-        role: 'Kiro Spec-Driven Development source of truth.',
-        details: 'Defines exact acceptance criteria, architecture design, and task checklist. Per Law 1 (Spec is Law), these files override ad-hoc chat prompts if there is a conflict.',
-        snippet: `# .kiro/specs/netflix-clone-pipecd-infra/\n- requirements.md (EARS format requirements)\n- design.md       (System architecture & invariants)\n- tasks.md        (Tracked implementation steps)`
+        flows: ['flow6'],
+        path: '.kiro/specs/',
+        role: 'Spec-driven requirements, architecture design, and task plans governing both initial infra and production upgrade.',
+        details: 'Covers kind port mappings, DockerHub integration, GitHub Actions CI, OpenTofu migration, nginx-ingress-controller, probes & resource limits.',
+        snippet: `.kiro/specs/\n├── netflix-clone-pipecd-infra/{requirements,design,tasks}.md\n└── netflix-clone-prod-upgrade/{requirements,design,tasks}.md`
       },
       STEERING: {
-        id: 'STEERING', group: 'KIRO', x: 805, y: 505, w: 295, h: 120,
+        id: 'STEERING', group: 'KIRO', x: 870, y: 650, w: 310, h: 155,
         title: 'steering/gangsta-infra.md',
-        subtitle: 'Auto-loaded AI behavioral rules',
+        subtitle: 'Always-loaded AI governance rules',
         accent: 'fuchsia',
-        flows: ['flow4'],
+        flows: ['flow6'],
         path: '.kiro/steering/gangsta-infra.md',
-        role: 'Kiro Steering document that automatically configures the Gangsta AI Harness on every infra prompt.',
-        details: 'Enforces the Omertà Laws, the terraform-skill Response Contract, and the 6-step Heist Pipeline.',
-        snippet: `---\ninclusion: always\n---\n# Gangsta Infra Steering\nEnforces Spec-is-Law, local kind compatibility,\nand pre-HCL Response Contracts.`
+        role: 'Enforces Omertà Laws, Heist Pipeline phases, and pre-HCL Response Contracts across all AI interactions.',
+        details: 'Ensures no guessed resource schemas or unvalidated Terraform/Kustomize edits.',
+        snippet: `Law 1: Spec is Law\nLaw 2: Rule of Truth (validate everything)\nLaw 3: Rule of Availability (kind + local)`
       },
       LAW1: {
-        id: 'LAW1', group: 'GANGSTA', x: 445, y: 750, w: 215, h: 86,
+        id: 'LAW1', group: 'GANGSTA', x: 485, y: 925, w: 225, h: 90,
         title: 'Law 1: Spec is Law',
-        subtitle: 'spec > chat instructions',
+        subtitle: 'requirements.md + design.md > chat',
         accent: 'fuchsia',
-        flows: ['flow4'],
+        flows: ['flow6'],
         path: 'Omertà Law #1',
-        role: 'Prevents architectural drift by prioritizing .kiro/specs/ over off-the-cuff chat instructions.',
-        details: 'If a chat request contradicts requirements.md or design.md, the AI must flag the conflict and update the spec first.',
-        snippet: `RULE: .kiro/specs/* > transient chat prompt`
+        role: 'Prevents drift by treating .kiro/specs/ as ground truth.',
+        details: 'Conflicts between chat and spec are flagged before implementation.',
+        snippet: `RULE: Spec wins over ad-hoc chat prompts`
       },
       LAW2: {
-        id: 'LAW2', group: 'GANGSTA', x: 675, y: 750, w: 215, h: 86,
+        id: 'LAW2', group: 'GANGSTA', x: 725, y: 925, w: 225, h: 90,
         title: 'Law 2: Rule of Truth',
-        subtitle: 'no hallucination, always validate',
+        subtitle: 'tofu validate + kustomize + live checks',
         accent: 'fuchsia',
-        flows: ['flow4'],
+        flows: ['flow6'],
         path: 'Omertà Law #2',
-        role: 'Requires verification via terraform validate, kustomize build, or dry-runs—zero guessed syntax.',
-        details: 'Eliminates phantom Kubernetes API fields or invalid HCL attributes.',
-        snippet: `RULE: Always run terraform validate / kubectl --dry-run`
+        role: 'Zero hallucinated provider fields or unverified outputs.',
+        details: 'Every claim is backed by real command output.',
+        snippet: `tofu validate && kubectl kustomize ...`
       },
       LAW3: {
-        id: 'LAW3', group: 'GANGSTA', x: 905, y: 750, w: 215, h: 86,
+        id: 'LAW3', group: 'GANGSTA', x: 965, y: 925, w: 235, h: 90,
         title: 'Law 3: Rule of Availability',
-        subtitle: 'works on kind, no cloud deps',
+        subtitle: '100% on-prem kind, zero cloud creds',
         accent: 'fuchsia',
-        flows: ['flow4'],
+        flows: ['flow6'],
         path: 'Omertà Law #3',
-        role: 'Guarantees 100% local execution on kind without AWS/GCP LoadBalancers or external registries.',
-        details: 'Mandates NodePort (30080) and imagePullPolicy: Never so everything runs offline/locally.',
-        snippet: `RULE: No AWS ALB / EKS dependencies; use NodePort + kind`
+        role: 'Runs completely locally using kind, OpenBao, OpenObserve, and public/DockerHub images.',
+        details: 'No AWS/GCP/Azure credentials required.',
+        snippet: `No EKS / AWS Secrets Manager / Cloud ALB`
       },
       CONTRACT: {
-        id: 'CONTRACT', group: 'GANGSTA', x: 445, y: 860, w: 325, h: 195,
+        id: 'CONTRACT', group: 'GANGSTA', x: 485, y: 1040, w: 345, h: 195,
         title: 'terraform-skill Response Contract',
-        subtitle: '(emitted before any HCL)',
+        subtitle: 'Assumptions • Risk • Remediation • Validation • Rollback',
         accent: 'fuchsia',
-        flows: ['flow4'],
+        flows: ['flow6'],
         path: 'Pre-HCL Safety Gate',
-        role: 'Mandatory structured declaration emitted before writing or modifying any Terraform code.',
-        details: 'Forces the AI to explicitly state target files, state impact, blast radius, and validation steps prior to generating HCL.',
-        snippet: `## Response Contract\n- Target Module: envs/dev/main.tf\n- Resources: kubernetes_namespace, kubernetes_secret\n- Blast Radius: Local kind cluster only\n- Validation: terraform validate && terraform plan`
+        role: 'Mandatory structured contract emitted before modifying any HCL file under infra/tofu/.',
+        details: 'Documents blast radius, state impact, validation plan, and rollback steps.',
+        snippet: `Risk: Medium\nPlan: tofu fmt -check -> tofu init -> tofu validate -> tofu apply\nRollback: git checkout / ESO force-sync`
       },
       HEIST: {
-        id: 'HEIST', group: 'GANGSTA', x: 790, y: 860, w: 330, h: 195,
-        title: 'Heist Pipeline',
-        subtitle: 'Recon → Grill → Sit-Down → Build → Execute → Deliver',
+        id: 'HEIST', group: 'GANGSTA', x: 850, y: 1040, w: 350, h: 195,
+        title: 'Heist Pipeline & Docs',
+        subtitle: 'Recon -> Grill -> Sit-Down -> Build -> Execute -> Deliver',
         accent: 'fuchsia',
-        flows: ['flow4'],
-        path: '6-Phase Execution Workflow',
-        role: 'Structured engineering lifecycle governing how AI executes infrastructure tasks.',
-        details: '1. Recon (inspect repo) → 2. Grill (clarify edge cases) → 3. Sit-Down (align on design) → 4. Build (write manifests/HCL) → 5. Execute (validate/apply) → 6. Deliver (verify health).',
-        snippet: `[1] Recon    -> Read repo & specs\n[2] Grill    -> Surface constraints\n[3] Sit-Down -> Confirm plan\n[4] Build    -> Author HCL / K8s YAML\n[5] Execute  -> Validate & deploy\n[6] Deliver  -> Verify localhost:30080`
+        flows: ['flow6'],
+        path: 'docs/NETFLIX_CLONE_INFRA_COMPLETE_NOTES.docx',
+        role: '6-phase execution lifecycle backed by comprehensive MD & DOCX engineering notes.',
+        details: 'Captures every step, command, and troubleshooting fix for onboarding.',
+        snippet: `docs/NETFLIX_CLONE_INFRA_COMPLETE_NOTES.{md,docx}\ndocs/PROD_UPGRADE_STEP_BY_STEP_GUIDE.{md,docx}`
       },
+
+      // --- CLUSTER: PIPECD ---
       PIPED: {
-        id: 'PIPED', group: 'PIPECD_NS', x: 1230, y: 90, w: 225, h: 82,
-        title: 'Piped Agent',
-        subtitle: '(polls repo every ~30s)',
+        id: 'PIPED', group: 'PIPECD_NS', x: 1320, y: 85, w: 380, h: 80,
+        title: 'Piped Agent (pipecd namespace)',
+        subtitle: 'Polls GitHub repo ~1m -> detects overlays/local/ SHA change',
         accent: 'emerald',
         flows: ['flow3'],
-        path: 'namespace: pipecd (Deployment)',
-        role: 'In-cluster GitOps agent running inside kind that polls your Git repository every ~30 seconds.',
-        details: 'Watches infra/k8s/overlays/local/ for new commits, renders Kustomize manifests, and executes pipeline stages against the local cluster.',
-        snippet: `# Piped Agent Loop\n1. Poll Git repo (~30s interval)\n2. Detect commit hash change\n3. Parse .pipe.yaml & trigger rollout`
+        path: 'Deployment/piped (ns: pipecd)',
+        role: 'In-cluster GitOps controller watching infra/k8s/overlays/local/ in GitHub.',
+        details: 'Skips non-app commits ("application was not touched by any new commits") and triggers Canary rollout immediately when CI updates kustomization.yaml.',
+        snippet: `application: netflix-clone (app-id: 2bb6bc41...)\npath: infra/k8s/overlays/local`
       },
       PIPECDSERVER: {
-        id: 'PIPECDSERVER', group: 'PIPECD_NS', x: 1475, y: 90, w: 225, h: 82,
-        title: 'PipeCD Server',
-        subtitle: '(UI + API)',
+        id: 'PIPECDSERVER', group: 'PIPECD_NS', x: 1730, y: 85, w: 390, h: 80,
+        title: 'PipeCD Control Plane & UI (:9090)',
+        subtitle: 'Server + Ops + MySQL + MinIO + Cache (NodePort 30236->9090)',
         accent: 'emerald',
         flows: ['flow3'],
-        path: 'namespace: pipecd (Control Plane)',
-        role: 'Web dashboard and control plane API that visualizes deployment pipelines and captures human approvals.',
-        details: 'Synchronizes state with Piped Agent and presents the Approve button during WAIT_APPROVAL.',
-        snippet: `# Access PipeCD UI via port-forward:\nkubectl port-forward -n pipecd svc/pipecd 8080:8080`
+        path: 'http://localhost:9090/',
+        role: 'Visualizes GitOps sync state, deployment pipelines, and WAIT_APPROVAL gates.',
+        details: 'Accessible directly at http://localhost:9090/ via kind extraPortMappings.',
+        snippet: `open http://localhost:9090/`
       },
+
+      // --- PIPECD PIPELINE ---
       S1: {
-        id: 'S1', group: 'PIPELINE', x: 1230, y: 275, w: 225, h: 105,
-        title: '1. K8S_CANARY_ROLLOUT',
-        subtitle: '1 replica canary pod',
+        id: 'S1', group: 'PIPELINE', x: 1320, y: 260, w: 185, h: 100,
+        title: '1. CANARY_ROLLOUT',
+        subtitle: 'replicas: 1 canary pod',
         accent: 'teal',
         flows: ['flow3'],
         path: '.pipe.yaml -> stages[0]',
-        role: 'Spins up 1 Canary pod running the new version alongside the existing Primary pod.',
-        details: 'Allows testing the new image in-cluster without terminating existing healthy traffic.',
-        snippet: `- name: K8S_CANARY_ROLLOUT\n  with:\n    replicas: 1`
+        role: 'Deploys canary pod alongside healthy primary pod.',
+        details: 'Keeps existing pod serving if new image fails.',
+        snippet: `- name: K8S_CANARY_ROLLOUT\n  with: { replicas: 1 }`
       },
       S2: {
-        id: 'S2', group: 'PIPELINE', x: 1475, y: 275, w: 225, h: 105,
+        id: 'S2', group: 'PIPELINE', x: 1525, y: 260, w: 185, h: 100,
         title: '2. WAIT_APPROVAL',
-        subtitle: 'timeout: 10m • 👤 human approves in UI',
+        subtitle: 'timeout: 10m (UI gate)',
         accent: 'amber',
         flows: ['flow3'],
         path: '.pipe.yaml -> stages[1]',
-        role: 'Pauses the pipeline for up to 10 minutes waiting for explicit human sign-off in PipeCD UI.',
-        details: 'Acts as a manual quality gate so you can inspect the Canary pod before promoting to full rollout.',
-        snippet: `- name: WAIT_APPROVAL\n  with:\n    timeout: 10m`
+        role: 'Pauses rollout for human approval at http://localhost:9090/.',
+        details: 'Allows verifying canary health before primary promotion.',
+        snippet: `- name: WAIT_APPROVAL\n  with: { timeout: 10m }`
       },
       S3: {
-        id: 'S3', group: 'PIPELINE', x: 1230, y: 405, w: 225, h: 105,
-        title: '3. K8S_PRIMARY_ROLLOUT',
-        subtitle: 'full rollout',
+        id: 'S3', group: 'PIPELINE', x: 1730, y: 260, w: 185, h: 100,
+        title: '3. PRIMARY_ROLLOUT',
+        subtitle: 'Promote new Wolfi pod',
         accent: 'teal',
         flows: ['flow3'],
         path: '.pipe.yaml -> stages[2]',
-        role: 'Updates the primary Kubernetes Deployment to the new manifest/image version.',
-        details: 'Executed immediately after you click Approve in the PipeCD UI.',
+        role: 'Rolls out Deployment to new Wolfi SHA after approval.',
+        details: 'Waits for readinessProbe HTTP GET / :80 before terminating old pod.',
         snippet: `- name: K8S_PRIMARY_ROLLOUT`
       },
       S4: {
-        id: 'S4', group: 'PIPELINE', x: 1475, y: 405, w: 225, h: 105,
-        title: '4. K8S_CANARY_CLEAN',
-        subtitle: 'remove canary pod',
+        id: 'S4', group: 'PIPELINE', x: 1935, y: 260, w: 185, h: 100,
+        title: '4. CANARY_CLEAN',
+        subtitle: 'Remove canary pod',
         accent: 'teal',
         flows: ['flow3'],
         path: '.pipe.yaml -> stages[3]',
-        role: 'Tears down the temporary Canary pod once Primary rollout succeeds.',
-        details: 'Leaves the cluster clean with only the desired Primary replica count running.',
+        role: 'Deletes temporary canary resources after primary rollout succeeds.',
+        details: 'Marks PipeCD deployment SUCCESS.',
         snippet: `- name: K8S_CANARY_CLEAN`
       },
+
+      // --- PLATFORM SERVICES ---
+      OPENBAO: {
+        id: 'OPENBAO', group: 'PLATFORM_NS', x: 1320, y: 455, w: 250, h: 96,
+        title: 'OpenBao (v2.7.3)',
+        subtitle: 'pebbledb 1Gi PVC • KV v2 + K8s Auth • :8080',
+        accent: 'violet',
+        flows: ['flow4', 'flow5'],
+        path: 'openbao/openbao-0 (openbao.localhost:8080)',
+        role: 'Centralized encrypted secret store holding TMDB, DockerHub, and OpenObserve secrets.',
+        details: 'Authenticates ESO via Kubernetes TokenReview; policy-scoped read access per namespace.',
+        snippet: `secret/netflix-clone/{tmdb,dockerhub}\nsecret/observability/openobserve`
+      },
+      ESO: {
+        id: 'ESO', group: 'PLATFORM_NS', x: 1595, y: 455, w: 255, h: 96,
+        title: 'External Secrets Operator (v2.15.0)',
+        subtitle: 'ClusterSecretStore -> ExternalSecret (v1)',
+        accent: 'violet',
+        flows: ['flow4', 'flow5'],
+        path: 'external-secrets namespace',
+        role: 'Periodically syncs OpenBao secrets into native Kubernetes Secrets (refreshInterval: 1h).',
+        details: 'Syncs tmdb-api-key & dockerhub-credentials (netflix-clone) and openobserve-auth (observability).',
+        snippet: `kubectl get externalsecret -A\n# STATUS: SecretSynced | READY: True`
+      },
+      INGRESS_CTRL: {
+        id: 'INGRESS_CTRL', group: 'PLATFORM_NS', x: 1875, y: 455, w: 245, h: 96,
+        title: 'nginx-ingress-controller',
+        subtitle: 'Host-based L7 routing via port 80 -> 8080',
+        accent: 'emerald',
+        flows: ['flow1', 'flow3', 'flow5'],
+        path: 'ingress-nginx namespace',
+        role: 'Routes HTTP traffic by Host header into ClusterIP Services across all namespaces.',
+        details: 'Serves netflix-clone.local, headlamp.localhost, openbao.localhost, openobserve.localhost, and otel.localhost.',
+        snippet: `kubectl get ingress -A`
+      },
+      OTEL: {
+        id: 'OTEL', group: 'PLATFORM_NS', x: 1320, y: 575, w: 250, h: 100,
+        title: 'OTel Collector DaemonSet (0.166.0)',
+        subtitle: 'file_log + kubelet_stats + OTLP (:4317/:4318)',
+        accent: 'rose',
+        flows: ['flow5'],
+        path: 'observability namespace (otel.localhost:8080)',
+        role: 'Collects container JSON stdout logs, kubelet CPU/RAM metrics, and OTLP traces, enriching with k8s_attributes.',
+        details: 'Exports via otlp_http/openobserve using OTLP_AUTH_HEADER synced from OpenBao.',
+        snippet: `POST http://otel.localhost:8080/v1/traces -> 200 OK`
+      },
+      OPENOBSERVE: {
+        id: 'OPENOBSERVE', group: 'PLATFORM_NS', x: 1595, y: 575, w: 255, h: 100,
+        title: 'OpenObserve Standalone (v1.1.2)',
+        subtitle: 'All-in-one Rust Logs/Metrics/Traces (2Gi PVC)',
+        accent: 'rose',
+        flows: ['flow5'],
+        path: 'observability namespace (openobserve.localhost:8080)',
+        role: 'Single-pod observability backend replacing heavy ELK/Jaeger/Zipkin stacks.',
+        details: 'Ingests /api/default/v1/{logs,metrics,traces} with 200 OK and serves web UI at openobserve.localhost:8080.',
+        snippet: `open http://openobserve.localhost:8080/`
+      },
+      GADGET: {
+        id: 'GADGET', group: 'PLATFORM_NS', x: 1875, y: 575, w: 245, h: 100,
+        title: 'Inspektor Gadget (v0.58.1)',
+        subtitle: 'eBPF DaemonSet -> kubectl gadget run',
+        accent: 'rose',
+        flows: ['flow5'],
+        path: 'gadget namespace',
+        role: 'Traces live Linux kernel TCP, DNS, and file-open events per pod without needing a shell inside Wolfi containers.',
+        details: 'Verified live capturing nginx accept/close events on netflix-clone.',
+        snippet: `kubectl gadget run trace_tcp:v0.58.1 -n netflix-clone`
+      },
+      HEADLAMP: {
+        id: 'HEADLAMP', group: 'PLATFORM_NS', x: 1595, y: 695, w: 255, h: 82,
+        title: 'Headlamp K8s Web UI (0.46.0)',
+        subtitle: 'RBAC token cluster-admin -> headlamp.localhost:8080',
+        accent: 'rose',
+        flows: ['flow5'],
+        path: 'headlamp namespace (headlamp.localhost:8080)',
+        role: 'Modern Kubernetes dashboard for inspecting pods, logs, secrets, and Custom Resources.',
+        details: 'Login token generated via kubectl create token headlamp-admin -n headlamp.',
+        snippet: `kubectl create token headlamp-admin -n headlamp --duration=24h`
+      },
+
+      // --- APP RUNTIME ---
       NS: {
-        id: 'NS', group: 'APP_NS', x: 1230, y: 615, w: 225, h: 86,
+        id: 'NS', group: 'APP_NS', x: 1320, y: 865, w: 245, h: 86,
         title: 'Namespace: netflix-clone',
-        subtitle: '(created by Terraform)',
+        subtitle: 'Provisioned by OpenTofu (managed-by: tofu)',
         accent: 'amber',
         flows: ['flow1', 'flow3'],
-        path: 'kind cluster / netflix-clone',
-        role: 'Isolated Kubernetes namespace provisioned by Terraform during Flow 1 (Bootstrap).',
-        details: 'Houses all Secrets, Deployments, Pods, and Services for the Netflix Clone app.',
-        snippet: `kubectl get all -n netflix-clone`
+        path: 'Namespace/netflix-clone',
+        role: 'Isolates application secrets, workloads, services, and ingress.',
+        details: 'Created by OpenTofu modules/namespace and referenced by Kustomize.',
+        snippet: `kubectl get all,secrets,externalsecret -n netflix-clone`
       },
-      SECRET_TMDB: {
-        id: 'SECRET_TMDB', group: 'APP_NS', x: 1475, y: 615, w: 225, h: 40,
-        title: 'Secret: tmdb-api-key',
-        subtitle: 'Provisioned by Terraform',
-        accent: 'amber',
-        flows: ['flow1'],
-        path: 'Secret/tmdb-api-key',
-        role: 'Stores TMDB API credentials securely inside the netflix-clone namespace.',
-        details: 'Created declaratively by infra/terraform/envs/dev/main.tf.',
-        snippet: `kubectl get secret tmdb-api-key -n netflix-clone`
-      },
-      SECRET_DH: {
-        id: 'SECRET_DH', group: 'APP_NS', x: 1475, y: 663, w: 225, h: 40,
-        title: 'Secret: dockerhub-credentials',
-        subtitle: 'Provisioned by Terraform',
-        accent: 'amber',
-        flows: ['flow1'],
-        path: 'Secret/dockerhub-credentials',
-        role: 'Stores registry pull secret credentials provisioned during Terraform bootstrap.',
-        details: 'Maintains parity with cloud/staging environments even though local kind uses imagePullPolicy: Never.',
-        snippet: `kubectl get secret dockerhub-credentials -n netflix-clone`
+      APP_SECRETS: {
+        id: 'APP_SECRETS', group: 'APP_NS', x: 1595, y: 865, w: 525, h: 86,
+        title: 'Secrets: tmdb-api-key & dockerhub-credentials',
+        subtitle: 'Synced by ESO from OpenBao (SHA-256 verified, deletionPolicy: Retain)',
+        accent: 'violet',
+        flows: ['flow1', 'flow4'],
+        path: 'Secret/{tmdb-api-key,dockerhub-credentials}',
+        role: 'Provides runtime TMDB_V3_API_KEY env var and DockerHub pull credentials.',
+        details: 'Owned & refreshed hourly by ESO from OpenBao.',
+        snippet: `kubectl get externalsecret -n netflix-clone`
       },
       DEPLOY: {
-        id: 'DEPLOY', group: 'APP_NS', x: 1230, y: 735, w: 235, h: 105,
-        title: 'Deployment',
-        subtitle: 'nginx:stable-alpine • imagePullPolicy: Never • replicas: 1',
+        id: 'DEPLOY', group: 'APP_NS', x: 1320, y: 975, w: 270, h: 120,
+        title: 'Deployment: netflix-clone',
+        subtitle: 'aditya9811/netflix-clone:047b04d • Probes • 50m/64Mi..200m/128Mi',
         accent: 'blue',
-        flows: ['flow2', 'flow3'],
+        flows: ['flow2', 'flow3', 'flow4'],
         path: 'Deployment/netflix-clone',
-        role: 'Manages the Netflix Clone pod lifecycle using the locally loaded kind image.',
-        details: 'imagePullPolicy: Never tells kubelet to use the image loaded via kind load docker-image instead of reaching out to DockerHub.',
-        snippet: `spec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n        - name: netflix-clone\n          image: aditya9811/netflix-clone:latest\n          imagePullPolicy: Never`
+        role: 'Manages rolling/canary replicas pulling Wolfi images with imagePullPolicy: Always.',
+        details: 'Defines HTTP GET / :80 liveness & readiness probes and strict CPU/RAM bounds.',
+        snippet: `image: aditya9811/netflix-clone:047b04d\nimagePullPolicy: Always\nresources: { requests: 50m/64Mi, limits: 200m/128Mi }`
       },
       POD: {
-        id: 'POD', group: 'APP_NS', x: 1485, y: 735, w: 215, h: 105,
-        title: 'Pod: netflix-clone',
-        subtitle: 'Running container (:80)',
+        id: 'POD', group: 'APP_NS', x: 1615, y: 975, w: 255, h: 120,
+        title: 'Pod: Wolfi NGINX (19.7 MB)',
+        subtitle: 'entrypoint.sh -> sed TMDB key -> nginx (nobody :80)',
         accent: 'blue',
-        flows: ['flow2', 'flow3'],
-        path: 'Pod/netflix-clone-xxxxx',
-        role: 'Live Nginx container serving the compiled React + Vite Netflix Clone SPA.',
-        details: 'Receives traffic routed from the NodePort Service.',
-        snippet: `kubectl logs -l app=netflix-clone -n netflix-clone`
+        flows: ['flow2', 'flow3', 'flow4', 'flow5'],
+        path: 'Pod/netflix-clone-75d856f765-9hgfj',
+        role: 'Injects TMDB_V3_API_KEY at startup, serves Vite bundle via Wolfi nginx-stable, and emits JSON logs to stdout.',
+        details: 'Verified 1/1 Running with 0 restarts.',
+        snippet: `==> Injecting TMDB API key into bundle...\n==> Starting nginx... (user nobody, :80)`
       },
-      SVC: {
-        id: 'SVC', group: 'APP_NS', x: 1230, y: 865, w: 470, h: 80,
-        title: 'Service (type: NodePort • port: 30080)',
-        subtitle: 'Exposes Pod port 80 on host port 30080',
+      SVC_ING: {
+        id: 'SVC_ING', group: 'APP_NS', x: 1890, y: 975, w: 230, h: 120,
+        title: 'ClusterIP Service + Ingress',
+        subtitle: 'Service :80 <- Ingress netflix-clone.local',
         accent: 'blue',
-        flows: ['flow2', 'flow3'],
-        path: 'Service/netflix-clone',
-        role: 'Exposes the application outside the kind cluster via extraPortMappings on port 30080.',
-        details: 'Satisfies Gangsta Law 3 (Rule of Availability) by avoiding cloud LoadBalancers.',
-        snippet: `spec:\n  type: NodePort\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30080`
+        flows: ['flow3'],
+        path: 'infra/k8s/base/{service,ingress}.yaml',
+        role: 'Replaces raw NodePort with ClusterIP isolation behind nginx-ingress-controller.',
+        details: 'Routes http://netflix-clone.local:8080/ cleanly to port 80.',
+        snippet: `type: ClusterIP\nIngress host: netflix-clone.local -> netflix-clone:80`
       },
       BROWSER: {
-        id: 'BROWSER', group: null, x: 1315, y: 1015, w: 300, h: 75,
-        title: '🌐 Browser',
-        subtitle: 'http://localhost:30080',
+        id: 'BROWSER', group: null, x: 1320, y: 1275, w: 800, h: 100,
+        title: '🌐 Developer / User Browser Entrypoints',
+        subtitle: 'App: http://netflix-clone.local:8080/  •  PipeCD: localhost:9090  •  Headlamp: headlamp.localhost:8080  •  OpenBao: openbao.localhost:8080  •  OpenObserve: openobserve.localhost:8080',
         accent: 'emerald',
-        flows: ['flow2', 'flow3'],
-        path: 'http://localhost:30080',
-        role: 'End-user access point to your running Netflix Clone application.',
-        details: 'Maps directly through kind’s NodePort 30080 to the Nginx pod inside the netflix-clone namespace.',
-        snippet: `curl -I http://localhost:30080\n# HTTP/1.1 200 OK`
+        flows: ['flow3', 'flow4', 'flow5'],
+        path: 'Host Ports 8080 & 9090',
+        role: 'All UIs accessible directly via kind extraPortMappings without manual kubectl port-forward.',
+        details: 'App browser calls TMDB v3 API directly with the runtime-injected key; platform UIs use *.localhost (no /etc/hosts needed).',
+        snippet: `curl -sI http://netflix-clone.local:8080/      # 200 OK\ncurl -sI http://headlamp.localhost:8080/       # 200 OK\ncurl -sI http://openbao.localhost:8080/        # 200 OK\ncurl -sI http://openobserve.localhost:8080/    # 308 -> /web/\ncurl -sI http://localhost:9090/                # 200 OK`
       }
     };
 
@@ -966,192 +1108,279 @@
     // 2. CONNECTIONS / EDGES
     // =========================================================================
     const EDGES = [
+      // Flow 1: Bootstrap & OpenTofu
+      { id: 'e-kind-boot', from: 'KIND_CFG', to: 'BOOTSTRAP', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
+      { id: 'e-boot-tfi', from: 'BOOTSTRAP', to: 'TFINIT', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
+      { id: 'e-tfi-p', from: 'TFINIT', to: 'TFPLAN', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
+      { id: 'e-tfp-a', from: 'TFPLAN', to: 'TFAPPLY', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
       { id: 'e-tfdev-mod', from: 'TFDEV', to: 'TFMOD', fromSide: 'top', toSide: 'bottom', flows: ['flow1'] },
       { id: 'e-tfstg-mod', from: 'TFSTG', to: 'TFMOD', fromSide: 'left', toSide: 'left', curveOffset: -22, flows: ['flow1'] },
       { id: 'e-tfprd-mod', from: 'TFPRD', to: 'TFMOD', fromSide: 'left', toSide: 'left', curveOffset: -36, flows: ['flow1'] },
+      { id: 'e-tfa-tfdev', from: 'TFAPPLY', to: 'TFDEV', fromSide: 'right', toSide: 'left', label: 'evaluates HCL', flows: ['flow1'] },
+      { id: 'e-tfdev-ns', from: 'TFDEV', to: 'NS', fromSide: 'right', toSide: 'left', label: 'creates ns + base secrets', flows: ['flow1'] },
+      { id: 'e-boot-plat', from: 'BOOTSTRAP', to: 'PLATFORM_DIR', fromSide: 'right', toSide: 'left', label: '--with-platform Helm', flows: ['flow1'] },
+
+      // Flow 2: Wolfi Supply Chain & CI
+      { id: 'e-code-df', from: 'CODE', to: 'DOCKERFILE', fromSide: 'bottom', toSide: 'top', flows: ['flow2'] },
+      { id: 'e-apko-df', from: 'APKO', to: 'DOCKERFILE', fromSide: 'top', toSide: 'bottom', label: 'same Wolfi pkgs', flows: ['flow2'] },
+      { id: 'e-werf-df', from: 'WERF', to: 'DOCKERFILE', fromSide: 'left', toSide: 'left', curveOffset: -24, flows: ['flow2'] },
+      { id: 'e-git-ci', from: 'GIT', to: 'GH_CI', fromSide: 'bottom', toSide: 'top', label: 'push to main', flows: ['flow2', 'flow3'] },
+      { id: 'e-ci-dh', from: 'GH_CI', to: 'DOCKERHUB', fromSide: 'right', toSide: 'right', curveOffset: 24, label: 'push :<sha> + :latest', flows: ['flow2'] },
+      { id: 'e-ci-ovl', from: 'GH_CI', to: 'OVERLAY_LOCAL', fromSide: 'right', toSide: 'left', label: 'commits newTag SHA', flows: ['flow2', 'flow3'] },
+      { id: 'e-dh-dep', from: 'DOCKERHUB', to: 'DEPLOY', fromSide: 'right', toSide: 'left', label: 'pullPolicy: Always', flows: ['flow2', 'flow3'] },
+
+      // Flow 3: GitOps Deploy & Traffic
       { id: 'e-ovl-base', from: 'OVERLAY_LOCAL', to: 'BASE', fromSide: 'top', toSide: 'bottom', flows: ['flow3'] },
-      { id: 'e-ovs-base', from: 'OVERLAY_STG', to: 'BASE', fromSide: 'right', toSide: 'right', curveOffset: 22, flows: ['flow3'] },
-      { id: 'e-ovp-base', from: 'OVERLAY_PRD', to: 'BASE', fromSide: 'right', toSide: 'right', curveOffset: 36, flows: ['flow3'] },
-      { id: 'e-tfi-v', from: 'TFINIT', to: 'TFVAL', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
-      { id: 'e-tfv-p', from: 'TFVAL', to: 'TFPLAN', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
-      { id: 'e-tfp-a', from: 'TFPLAN', to: 'TFAPPLY', fromSide: 'bottom', toSide: 'top', flows: ['flow1'] },
+      { id: 'e-ovsp-base', from: 'OVERLAY_STG_PRD', to: 'BASE', fromSide: 'right', toSide: 'right', curveOffset: 22, flows: ['flow3'] },
+      { id: 'e-ovl-piped', from: 'OVERLAY_LOCAL', to: 'PIPED', fromSide: 'right', toSide: 'left', label: 'watched (~1m poll)', flows: ['flow3'] },
+      { id: 'e-piped-srv', from: 'PIPED', to: 'PIPECDSERVER', fromSide: 'right', toSide: 'left', bidirectional: true, label: 'sync UI / state', flows: ['flow3'] },
+      { id: 'e-piped-s1', from: 'PIPED', to: 'S1', fromSide: 'bottom', toSide: 'top', label: 'triggers pipeline', flows: ['flow3'] },
       { id: 'e-s1-s2', from: 'S1', to: 'S2', fromSide: 'right', toSide: 'left', flows: ['flow3'] },
-      { id: 'e-s2-s3', from: 'S2', to: 'S3', fromSide: 'bottom', toSide: 'top', flows: ['flow3'] },
+      { id: 'e-s2-s3', from: 'S2', to: 'S3', fromSide: 'right', toSide: 'left', flows: ['flow3'] },
       { id: 'e-s3-s4', from: 'S3', to: 'S4', fromSide: 'right', toSide: 'left', flows: ['flow3'] },
-      { id: 'e-ns-tmdb', from: 'NS', to: 'SECRET_TMDB', fromSide: 'right', toSide: 'left', flows: ['flow1'] },
-      { id: 'e-ns-dh', from: 'NS', to: 'SECRET_DH', fromSide: 'right', toSide: 'left', flows: ['flow1'] },
+      { id: 'e-s3-dep', from: 'S3', to: 'DEPLOY', fromSide: 'bottom', toSide: 'top', label: 'apply manifests', flows: ['flow3'] },
       { id: 'e-ns-dep', from: 'NS', to: 'DEPLOY', fromSide: 'bottom', toSide: 'top', flows: ['flow1', 'flow3'] },
       { id: 'e-dep-pod', from: 'DEPLOY', to: 'POD', fromSide: 'right', toSide: 'left', flows: ['flow2', 'flow3'] },
-      { id: 'e-pod-svc', from: 'POD', to: 'SVC', fromSide: 'bottom', toSide: 'top', flows: ['flow2', 'flow3'] },
-      { id: 'e-piped-srv', from: 'PIPED', to: 'PIPECDSERVER', fromSide: 'right', toSide: 'left', bidirectional: true, label: 'sync status / state', flows: ['flow3'] },
-      { id: 'e-api-db', from: 'APIKEY', to: 'DOCKERBUILD', fromSide: 'left', toSide: 'left', curveOffset: -24, flows: ['flow2'] },
-      { id: 'e-code-df', from: 'CODE', to: 'DOCKERFILE', fromSide: 'right', toSide: 'right', curveOffset: 22, flows: ['flow2'] },
-      { id: 'e-df-db', from: 'DOCKERFILE', to: 'DOCKERBUILD', fromSide: 'bottom', toSide: 'top', flows: ['flow2'] },
-      { id: 'e-db-kl', from: 'DOCKERBUILD', to: 'KINDLOAD', fromSide: 'bottom', toSide: 'top', flows: ['flow2'] },
-      { id: 'e-kl-dep', from: 'KINDLOAD', to: 'DEPLOY', fromSide: 'right', toSide: 'left', label: 'image in containerd', flows: ['flow2'] },
-      { id: 'e-git-piped', from: 'GIT', to: 'PIPED', fromSide: 'right', toSide: 'left', label: 'push triggers', flows: ['flow3'] },
-      { id: 'e-piped-pipe', from: 'PIPED', to: 'S1', fromSide: 'bottom', toSide: 'top', label: 'watches overlays/local', flows: ['flow3'] },
-      { id: 'e-pipe-app', from: 'S4', to: 'DEPLOY', fromSide: 'bottom', toSide: 'top', label: 'kubectl apply manifests', flows: ['flow3'] },
-      { id: 'e-tfapply-tfdev', from: 'TFAPPLY', to: 'TFDEV', fromSide: 'right', toSide: 'left', label: 'runs', flows: ['flow1'] },
-      { id: 'e-tfdev-ns', from: 'TFDEV', to: 'NS', fromSide: 'right', toSide: 'left', label: 'creates ns + secrets', flows: ['flow1'] },
-      { id: 'e-spec-repo', from: 'SPEC', to: 'TFDEV', fromSide: 'top', toSide: 'bottom', label: 'governs impl', flows: ['flow4'] },
-      { id: 'e-steer-gangsta', from: 'STEERING', to: 'LAW2', fromSide: 'bottom', toSide: 'top', label: 'governs AI', flows: ['flow4'] },
-      { id: 'e-gangsta-repo', from: 'CONTRACT', to: 'SPEC', fromSide: 'top', toSide: 'bottom', label: 'applied to AI tasks', flows: ['flow4'] },
-      { id: 'e-svc-browser', from: 'SVC', to: 'BROWSER', fromSide: 'bottom', toSide: 'top', flows: ['flow2', 'flow3'] }
+      { id: 'e-pod-svc', from: 'POD', to: 'SVC_ING', fromSide: 'right', toSide: 'left', flows: ['flow3'] },
+      { id: 'e-ing-svcing', from: 'INGRESS_CTRL', to: 'SVC_ING', fromSide: 'bottom', toSide: 'top', label: 'Host: netflix-clone.local', flows: ['flow3'] },
+      { id: 'e-svcing-br', from: 'SVC_ING', to: 'BROWSER', fromSide: 'bottom', toSide: 'top', label: 'port 80 -> 8080', flows: ['flow3'] },
+
+      // Flow 4: OpenBao & ESO Secrets
+      { id: 'e-plat-eso', from: 'PLATFORM_DIR', to: 'ESO', fromSide: 'right', toSide: 'left', label: 'ClusterSecretStore + ExternalSecret', flows: ['flow4'] },
+      { id: 'e-bao-eso', from: 'OPENBAO', to: 'ESO', fromSide: 'right', toSide: 'left', bidirectional: true, label: 'K8s Auth + KV v2', flows: ['flow4'] },
+      { id: 'e-eso-sec', from: 'ESO', to: 'APP_SECRETS', fromSide: 'bottom', toSide: 'top', label: 'syncs SecretSynced', flows: ['flow4'] },
+      { id: 'e-sec-pod', from: 'APP_SECRETS', to: 'POD', fromSide: 'bottom', toSide: 'top', label: 'TMDB_V3_API_KEY env -> entrypoint.sh', flows: ['flow4'] },
+
+      // Flow 5: Observability & Debugging
+      { id: 'e-pod-otel', from: 'POD', to: 'OTEL', fromSide: 'top', toSide: 'bottom', label: 'JSON stdout logs', flows: ['flow5'] },
+      { id: 'e-otel-oo', from: 'OTEL', to: 'OPENOBSERVE', fromSide: 'right', toSide: 'left', label: 'otlp_http (OpenBao auth)', flows: ['flow5'] },
+      { id: 'e-pod-gadget', from: 'POD', to: 'GADGET', fromSide: 'top', toSide: 'bottom', label: 'eBPF kernel trace', flows: ['flow5'] },
+      { id: 'e-oo-br', from: 'OPENOBSERVE', to: 'BROWSER', fromSide: 'bottom', toSide: 'top', flows: ['flow5'] },
+      { id: 'e-hl-br', from: 'HEADLAMP', to: 'BROWSER', fromSide: 'bottom', toSide: 'top', label: 'UI via Ingress', flows: ['flow5'] },
+
+      // Flow 6: AI Governance
+      { id: 'e-steer-law', from: 'STEERING', to: 'LAW2', fromSide: 'bottom', toSide: 'top', label: 'enforces', flows: ['flow6'] },
+      { id: 'e-con-spec', from: 'CONTRACT', to: 'SPEC', fromSide: 'top', toSide: 'bottom', label: 'pre-HCL check', flows: ['flow6'] },
+      { id: 'e-spec-tofu', from: 'SPEC', to: 'TFDEV', fromSide: 'top', toSide: 'bottom', label: 'Spec is Law', flows: ['flow6'] }
     ];
 
     // =========================================================================
-    // 3. WALKTHROUGH DEFINITIONS FOR THE 4 KEY FLOWS
+    // 3. WALKTHROUGH DEFINITIONS FOR THE 6 WORKFLOWS
     // =========================================================================
     const FLOW_WALKTHROUGHS = {
       flow1: {
-        name: 'Flow 1: Bootstrap (One-Time Setup)',
+        name: 'Flow 1: Bootstrap & OpenTofu (Fresh Clone Setup)',
         color: 'amber',
         badgeBg: 'bg-amber-500/20 text-amber-300 accent-amber-title border border-amber-500/40',
-        summary: 'Provisions the foundational netflix-clone namespace and Kubernetes Secrets in your local kind cluster before any application workloads are deployed.',
+        summary: 'Reproducibly creates kind cluster, ingress-nginx, OpenTofu namespace/secrets, and optionally all platform Helm charts.',
         steps: [
           {
-            nodeId: 'TFINIT',
-            edgeIds: ['e-tfi-v', 'e-tfv-p', 'e-tfp-a'],
-            heading: '1. Initialize, Validate & Plan OpenTofu/Terraform',
-            desc: 'Developer runs init, validate, and plan inside infra/terraform/envs/dev to verify HCL syntax and preview cluster changes.',
-            cmd: 'terraform init && terraform validate && terraform plan'
+            nodeId: 'KIND_CFG',
+            edgeIds: ['e-kind-boot'],
+            heading: '1. Create kind Cluster with Host Port Mappings',
+            desc: 'cluster-config.yaml maps container ports 80->8080 and 30236->9090 so browser URLs work without port-forward.',
+            cmd: 'kind create cluster --name pipecd-lab --config infra/kind/cluster-config.yaml'
+          },
+          {
+            nodeId: 'BOOTSTRAP',
+            edgeIds: ['e-boot-tfi', 'e-boot-plat'],
+            heading: '2. Run Idempotent bootstrap.sh',
+            desc: 'Installs nginx-ingress-controller, runs OpenTofu, and with --with-platform deploys Headlamp, Gadget, OpenBao, ESO, OpenObserve, and OTel.',
+            cmd: './infra/scripts/bootstrap.sh --tmdb-api-key "<key>" --with-platform'
           },
           {
             nodeId: 'TFAPPLY',
-            edgeIds: ['e-tfapply-tfdev'],
-            heading: '2. Execute terraform apply',
-            desc: 'Applies the dev root module (envs/dev/main.tf) against your active kind kubeconfig.',
-            cmd: 'terraform apply -auto-approve'
-          },
-          {
-            nodeId: 'TFDEV',
-            edgeIds: ['e-tfdev-mod', 'e-tfdev-ns'],
-            heading: '3. Evaluate envs/dev/main.tf & namespace module',
-            desc: 'Calls modules/namespace/ to render the Kubernetes namespace and credential secret definitions.',
-            cmd: 'infra/terraform/envs/dev/main.tf'
+            edgeIds: ['e-tfa-tfdev', 'e-tfdev-mod'],
+            heading: '3. OpenTofu Validates & Applies envs/dev',
+            desc: 'OpenTofu calls modules/namespace, creates tmdb-api-key (no double base64), conditional dockerhub-credentials, and applies local Kustomize.',
+            cmd: 'tofu fmt -check -recursive infra/tofu && tofu validate && tofu apply'
           },
           {
             nodeId: 'NS',
-            edgeIds: ['e-ns-tmdb', 'e-ns-dh'],
-            heading: '4. Create netflix-clone Namespace & Secrets',
-            desc: 'Creates the netflix-clone namespace along with tmdb-api-key and dockerhub-credentials Secrets in kind.',
-            cmd: 'kubectl get ns,secrets -n netflix-clone'
+            edgeIds: ['e-tfdev-ns', 'e-ns-dep'],
+            heading: '4. Application Namespace & Secrets Ready',
+            desc: 'netflix-clone namespace, initial secrets, and ingress-nginx routing are active in the cluster.',
+            cmd: 'kubectl get ns,all -n netflix-clone'
           }
         ]
       },
       flow2: {
-        name: 'Flow 2: Image Build (When App Code Changes)',
+        name: 'Flow 2: Wolfi Supply Chain & GitHub Actions CI',
         color: 'cyan',
         badgeBg: 'bg-cyan-500/20 text-cyan-300 accent-cyan-title border border-cyan-500/40',
-        summary: 'Compiles your React + Vite frontend into an Nginx container image and sideloads it directly into kind’s containerd runtime so no external registry push is required.',
+        summary: 'Builds a zero-CVE Chainguard Wolfi NGINX image + SPDX SBOM and pushes immutable 7-char Git SHA tags to DockerHub.',
         steps: [
           {
             nodeId: 'CODE',
-            edgeIds: ['e-code-df', 'e-api-db'],
-            heading: '1. App Code & TMDB_V3_API_KEY Ready',
-            desc: 'Changes in Application-Code/ (React SPA + Vite + TS) and optional TMDB_V3_API_KEY env var are prepared for packaging.',
-            cmd: 'cd Application-Code'
+            edgeIds: ['e-code-df', 'e-apko-df', 'e-werf-df'],
+            heading: '1. App Code + Wolfi Dockerfile + apko + werf',
+            desc: 'Application-Code/Dockerfile builds Vite with "__TMDB_V3_API_KEY__" placeholder into Wolfi nginx-stable; apko.yaml and werf.yaml govern SBOMs and reproducible builds.',
+            cmd: 'apko build infra/apko/wolfi-nginx.apko.yaml ... --sbom-path sbom-out'
           },
           {
-            nodeId: 'DOCKERBUILD',
-            edgeIds: ['e-df-db', 'e-db-kl'],
-            heading: '2. Multi-Stage Docker Build',
-            desc: 'Builds the Vite bundle in Node and packages static files into nginx:stable-alpine tagged aditya9811/netflix-clone:latest.',
-            cmd: 'docker build -t aditya9811/netflix-clone:latest .'
+            nodeId: 'GH_CI',
+            edgeIds: ['e-git-ci'],
+            heading: '2. GitHub Actions CI Triggers on Push',
+            desc: 'ci.yaml downloads apko v1.5.8, generates & uploads SPDX SBOM artifact, and runs Docker Buildx multi-stage Wolfi build.',
+            cmd: '.github/workflows/ci.yaml'
           },
           {
-            nodeId: 'KINDLOAD',
-            edgeIds: ['e-kl-dep'],
-            heading: '3. Sideload Image into kind containerd',
-            desc: 'Transfers the local Docker image directly into the kind node’s containerd image store.',
-            cmd: 'kind load docker-image aditya9811/netflix-clone:latest'
+            nodeId: 'DOCKERHUB',
+            edgeIds: ['e-ci-dh'],
+            heading: '3. Push Immutable SHA Image (19.7 MB)',
+            desc: 'Pushes aditya9811/netflix-clone:<7-char-sha> and :latest to DockerHub using DOCKERHUB_USERNAME/TOKEN secrets.',
+            cmd: 'docker.io/aditya9811/netflix-clone:047b04d'
           },
           {
-            nodeId: 'DEPLOY',
-            edgeIds: ['e-dep-pod', 'e-pod-svc', 'e-svc-browser'],
-            heading: '4. Pod Runs Locally & Serves on :30080',
-            desc: 'Kubernetes Deployment pulls from local containerd via imagePullPolicy: Never and serves traffic at localhost:30080.',
-            cmd: 'open http://localhost:30080'
+            nodeId: 'OVERLAY_LOCAL',
+            edgeIds: ['e-ci-ovl', 'e-dh-dep'],
+            heading: '4. CI Commits Immutable SHA to kustomization.yaml',
+            desc: 'Updates newTag in infra/k8s/overlays/local/kustomization.yaml and pushes back to main, closing the CI-to-GitOps handoff.',
+            cmd: 'ci: update netflix-clone image tag to 047b04d'
           }
         ]
       },
       flow3: {
-        name: 'Flow 3: GitOps Deploy (Every Git Push)',
+        name: 'Flow 3: PipeCD GitOps Deploy & Live Ingress Traffic',
         color: 'emerald',
         badgeBg: 'bg-emerald-500/20 text-emerald-300 accent-emerald-title border border-emerald-500/40',
-        summary: 'Declarative GitOps continuous delivery powered by PipeCD: every push to overlays/local/ triggers an automated Canary rollout with a human approval gate.',
+        summary: 'PipeCD detects the kustomization.yaml SHA commit, executes Canary + 10m Approval rollout, and routes live traffic via nginx-ingress.',
         steps: [
           {
-            nodeId: 'GIT',
-            edgeIds: ['e-git-piped'],
-            heading: '1. Git Push Manifest or .pipe.yaml Change',
-            desc: 'Developer pushes updates to infra/k8s/overlays/local/ to the Git repository.',
-            cmd: 'git push origin main'
-          },
-          {
             nodeId: 'PIPED',
-            edgeIds: ['e-piped-srv', 'e-piped-pipe'],
-            heading: '2. Piped Agent Detects Change (~30s poll)',
-            desc: 'Piped Agent in pipecd namespace spots the new commit in infra/k8s/overlays/local/, syncs state with PipeCD Server, and reads .pipe.yaml.',
-            cmd: 'Piped poll interval: ~30s'
+            edgeIds: ['e-ovl-piped', 'e-piped-srv', 'e-piped-s1'],
+            heading: '1. Piped Agent Detects overlays/local/ Change',
+            desc: 'Piped polls GitHub (~1m), notices kustomization.yaml changed, renders Kustomize base+local, and starts the .pipe.yaml pipeline.',
+            cmd: 'infra/k8s/overlays/local/.pipe.yaml'
           },
           {
             nodeId: 'S1',
             edgeIds: ['e-s1-s2'],
-            heading: '3. Stage 1: K8S_CANARY_ROLLOUT',
-            desc: 'PipeCD spins up 1 Canary pod with the updated spec while keeping the existing Primary pod serving traffic.',
-            cmd: 'Stage 1: K8S_CANARY_ROLLOUT (1 replica)'
-          },
-          {
-            nodeId: 'S2',
-            edgeIds: ['e-s2-s3'],
-            heading: '4. Stage 2: WAIT_APPROVAL (10m Timeout)',
-            desc: 'Pipeline pauses for human verification. You inspect the Canary pod and click Approve in the PipeCD UI.',
-            cmd: 'Stage 2: WAIT_APPROVAL (timeout: 10m)'
+            heading: '2. K8S_CANARY_ROLLOUT -> WAIT_APPROVAL',
+            desc: 'PipeCD launches 1 canary pod, then pauses up to 10m waiting for human approval in http://localhost:9090/.',
+            cmd: 'open http://localhost:9090/'
           },
           {
             nodeId: 'S3',
-            edgeIds: ['e-s3-s4', 'e-pipe-app', 'e-dep-pod', 'e-pod-svc', 'e-svc-browser'],
-            heading: '5. Primary Rollout, Canary Clean & Live Traffic',
-            desc: 'K8S_PRIMARY_ROLLOUT promotes the new version, K8S_CANARY_CLEAN removes the canary pod, and localhost:30080 serves the updated app.',
-            cmd: 'K8S_PRIMARY_ROLLOUT -> K8S_CANARY_CLEAN'
+            edgeIds: ['e-s2-s3', 'e-s3-s4', 'e-s3-dep', 'e-dep-pod'],
+            heading: '3. K8S_PRIMARY_ROLLOUT -> K8S_CANARY_CLEAN',
+            desc: 'Deployment pulls aditya9811/netflix-clone:047b04d (Always), passes HTTP / :80 probes, promotes primary pod, and cleans up canary.',
+            cmd: 'kubectl get pods -n netflix-clone'
+          },
+          {
+            nodeId: 'SVC_ING',
+            edgeIds: ['e-pod-svc', 'e-ing-svcing', 'e-svcing-br'],
+            heading: '4. ClusterIP + Ingress Routes Browser Traffic',
+            desc: 'nginx-ingress-controller routes Host: netflix-clone.local via host port 8080 -> ClusterIP Service -> Wolfi pod :80.',
+            cmd: 'open http://netflix-clone.local:8080/'
           }
         ]
       },
       flow4: {
-        name: 'Flow 4: AI Governance (Every AI Task)',
+        name: 'Flow 4: OpenBao + ESO Production Secrets & Runtime Injection',
+        color: 'violet',
+        badgeBg: 'bg-violet-500/20 text-violet-300 accent-violet-title border border-violet-500/40',
+        summary: 'Secrets live encrypted inside OpenBao, sync automatically via ESO Kubernetes Auth, and inject into React JS at pod startup.',
+        steps: [
+          {
+            nodeId: 'OPENBAO',
+            edgeIds: ['e-bao-eso'],
+            heading: '1. Secrets Stored Encrypted in OpenBao',
+            desc: 'OpenBao (pebbledb 1Gi PVC) stores KV v2 secrets at secret/netflix-clone/{tmdb,dockerhub} and secret/observability/openobserve.',
+            cmd: 'bao kv list secret/netflix-clone'
+          },
+          {
+            nodeId: 'ESO',
+            edgeIds: ['e-plat-eso', 'e-eso-sec'],
+            heading: '2. ESO Authenticates via Kubernetes Auth & Syncs',
+            desc: 'ClusterSecretStore/openbao-backend authenticates using ESO ServiceAccount TokenReview; ExternalSecret (apiVersion: v1) syncs secrets hourly.',
+            cmd: 'kubectl get clustersecretstore,externalsecret -A'
+          },
+          {
+            nodeId: 'APP_SECRETS',
+            edgeIds: ['e-sec-pod'],
+            heading: '3. Kubernetes Secrets Mounted as Pod Env Vars',
+            desc: 'Deployment injects TMDB_V3_API_KEY from Secret/tmdb-api-key and uses Secret/dockerhub-credentials for pulls.',
+            cmd: 'kubectl get secret tmdb-api-key dockerhub-credentials -n netflix-clone'
+          },
+          {
+            nodeId: 'POD',
+            edgeIds: [],
+            heading: '4. entrypoint.sh Injects Key & Starts Wolfi NGINX',
+            desc: 'Replaces "__TMDB_V3_API_KEY__" in /usr/share/nginx/html/assets/*.js via sed, then execs nginx as user nobody.',
+            cmd: 'kubectl logs -n netflix-clone -l app=netflix-clone'
+          }
+        ]
+      },
+      flow5: {
+        name: 'Flow 5: Full Telemetry (OTel + OpenObserve), Gadget & Headlamp',
+        color: 'rose',
+        badgeBg: 'bg-rose-500/20 text-rose-300 accent-rose-title border border-rose-500/40',
+        summary: 'Unified observability (JSON logs, kubelet metrics, OTLP traces), kernel-level eBPF debugging, and visual cluster management.',
+        steps: [
+          {
+            nodeId: 'OTEL',
+            edgeIds: ['e-pod-otel', 'e-otel-oo'],
+            heading: '1. OTel Collector Collects Logs, Metrics & Traces',
+            desc: 'DaemonSet tails /var/log/pods (capturing Wolfi NGINX JSON stdout logs), scrapes kubelet_stats, listens on OTLP :4317/:4318, and exports to OpenObserve.',
+            cmd: 'kubectl logs -n observability -l app.kubernetes.io/name=opentelemetry-collector'
+          },
+          {
+            nodeId: 'OPENOBSERVE',
+            edgeIds: ['e-oo-br'],
+            heading: '2. OpenObserve Stores & Visualizes Telemetry',
+            desc: 'Single-pod Rust backend (2Gi PVC, OpenBao-synced auth) serves logs, metrics, and trace waterfalls at http://openobserve.localhost:8080/.',
+            cmd: 'open http://openobserve.localhost:8080/'
+          },
+          {
+            nodeId: 'GADGET',
+            edgeIds: ['e-pod-gadget'],
+            heading: '3. Inspektor Gadget Kernel eBPF Tracing',
+            desc: 'Traces live TCP accept/close, DNS, and file opens on shell-less Wolfi containers from outside the pod.',
+            cmd: 'kubectl gadget run trace_tcp:v0.58.1 -n netflix-clone'
+          },
+          {
+            nodeId: 'HEADLAMP',
+            edgeIds: ['e-hl-br'],
+            heading: '4. Visual Cluster Inspection in Headlamp',
+            desc: 'Inspect Pods, Ingresses, ExternalSecrets, and events in browser via http://headlamp.localhost:8080/.',
+            cmd: 'kubectl create token headlamp-admin -n headlamp --duration=24h'
+          }
+        ]
+      },
+      flow6: {
+        name: 'Flow 6: Kiro Spec-Driven AI Governance',
         color: 'fuchsia',
         badgeBg: 'bg-fuchsia-500/20 text-fuchsia-300 accent-fuchsia-title border border-fuchsia-500/40',
-        summary: 'Kiro steering and spec-driven rules ensure every AI infrastructure change obeys local kind constraints, validates HCL, and treats specs as ground truth.',
+        summary: 'Omertà Laws, pre-HCL Response Contracts, and the 6-phase Heist Pipeline keep every infrastructure edit validated and spec-compliant.',
         steps: [
           {
             nodeId: 'STEERING',
-            edgeIds: ['e-steer-gangsta'],
-            heading: '1. gangsta-infra.md Auto-Loaded by Kiro',
-            desc: 'Whenever you ask Kiro to perform infrastructure work, .kiro/steering/gangsta-infra.md automatically activates the Gangsta AI Harness.',
+            edgeIds: ['e-steer-law'],
+            heading: '1. gangsta-infra.md Auto-Loaded',
+            desc: 'Activates governance rules whenever AI assists with infra/tofu/, infra/k8s/, or cluster operations.',
             cmd: '.kiro/steering/gangsta-infra.md'
           },
           {
             nodeId: 'LAW1',
-            edgeIds: [],
-            heading: '2. Enforce the 3 Omertà Laws',
-            desc: 'Law 1 (Spec is Law), Law 2 (Rule of Truth: always validate), and Law 3 (Rule of Availability: kind-compatible, no cloud dependencies).',
-            cmd: 'Omertà Laws 1, 2 & 3 Active'
+            edgeIds: ['e-spec-tofu'],
+            heading: '2. Enforce Omertà Laws 1, 2 & 3',
+            desc: 'Spec > chat instructions; always verify with tofu validate & kubectl kustomize; everything must run locally on kind.',
+            cmd: 'tofu validate && kubectl kustomize infra/k8s/overlays/local'
           },
           {
             nodeId: 'CONTRACT',
-            edgeIds: ['e-gangsta-repo'],
-            heading: '3. Emit Response Contract Before Any HCL',
-            desc: 'Before generating Terraform code, the AI outputs a structured Response Contract detailing target modules, blast radius, and validation commands.',
+            edgeIds: ['e-con-spec'],
+            heading: '3. Emit Response Contract Before HCL',
+            desc: 'States Assumptions, Risk Category, Remediation, Validation Plan, and Rollback Notes before touching .tf files.',
             cmd: 'terraform-skill Response Contract'
           },
           {
             nodeId: 'HEIST',
-            edgeIds: ['e-spec-repo'],
-            heading: '4. Execute 6-Phase Heist Pipeline Against Specs',
-            desc: 'Follows Recon → Grill → Sit-Down → Build → Execute → Deliver while verifying everything against .kiro/specs/netflix-clone-pipecd-infra/.',
-            cmd: 'Recon -> Grill -> Sit-Down -> Build -> Execute -> Deliver'
+            edgeIds: [],
+            heading: '4. Heist Pipeline & Complete DOCX Notes',
+            desc: 'Executes Recon -> Grill -> Sit-Down -> Build -> Execute -> Deliver and documents everything in docs/.',
+            cmd: 'docs/NETFLIX_CLONE_INFRA_COMPLETE_NOTES.docx'
           }
         ]
       }
@@ -1165,7 +1394,7 @@
     let currentStepIndex = 0;
     let autoPlayTimer = null;
 
-    let scale = 0.72;
+    let scale = 0.56;
     let panX = 20;
     let panY = 20;
     let isPanning = false;
@@ -1203,6 +1432,8 @@
       emerald: { border: 'border-emerald-500/50', title: 'text-emerald-300 accent-emerald-title', dot: 'bg-emerald-400', ring: 'ring-emerald-400' },
       teal:    { border: 'border-teal-500/50',    title: 'text-teal-300 accent-teal-title',       dot: 'bg-teal-400',    ring: 'ring-teal-400' },
       blue:    { border: 'border-blue-500/50',    title: 'text-blue-300 accent-blue-title',       dot: 'bg-blue-400',    ring: 'ring-blue-400' },
+      violet:  { border: 'border-violet-500/50',  title: 'text-violet-300 accent-violet-title',   dot: 'bg-violet-400',  ring: 'ring-violet-400' },
+      rose:    { border: 'border-rose-500/50',    title: 'text-rose-300 accent-rose-title',       dot: 'bg-rose-400',    ring: 'ring-rose-400' },
       fuchsia: { border: 'border-fuchsia-500/50', title: 'text-fuchsia-300 accent-fuchsia-title', dot: 'bg-fuchsia-400', ring: 'ring-fuchsia-400' }
     };
 
@@ -1210,7 +1441,9 @@
       flow1: '#f59e0b',
       flow2: '#06b6d4',
       flow3: '#10b981',
-      flow4: '#d946ef'
+      flow4: '#8b5cf6',
+      flow5: '#f43f5e',
+      flow6: '#d946ef'
     };
 
     function getAnchorPoint(node, side) {
@@ -1301,7 +1534,7 @@
 
         let strokeColor = defaultEdgeColor;
         let strokeWidth = 2;
-        let opacity = matchesFlow ? 0.85 : 0.14;
+        let opacity = matchesFlow ? 0.85 : 0.12;
         let markerEnd = 'url(#arrow-default)';
         let markerStart = edge.bidirectional ? 'url(#arrow-default)' : '';
         let animClass = '';
@@ -1327,9 +1560,9 @@
         `;
 
         if (edge.label) {
-          const textW = edge.label.length * 6.5 + 14;
+          const textW = edge.label.length * 6.3 + 14;
           labelsHTML += `
-            <g style="opacity: ${matchesFlow ? 1 : 0.14}; transition: opacity 0.3s ease;">
+            <g style="opacity: ${matchesFlow ? 1 : 0.12}; transition: opacity 0.3s ease;">
               <rect x="${labelX - textW / 2}" y="${labelY - 11}" width="${textW}" height="22" rx="6"
                 fill="${labelBgColor}" stroke="${matchesFlow && activeFlow !== 'all' ? strokeColor : borderStrongColor}" stroke-width="1" />
               <text x="${labelX}" y="${labelY + 3.5}" text-anchor="middle"
@@ -1456,7 +1689,7 @@
         btn.classList.replace('bg-indigo-600', 'bg-rose-600');
         autoPlayTimer = setInterval(() => {
           nextStep();
-        }, 2800);
+        }, 3000);
       }
     }
 
@@ -1484,17 +1717,21 @@
     function renderNodeInspector(node) {
       if (!node) return;
       const flowNames = {
-        flow1: { label: 'Flow 1: Bootstrap', cls: 'flow-pill-amber bg-amber-500/15 text-amber-300 border-amber-500/35' },
-        flow2: { label: 'Flow 2: Image Build', cls: 'flow-pill-cyan bg-cyan-500/15 text-cyan-300 border-cyan-500/35' },
-        flow3: { label: 'Flow 3: GitOps Deploy', cls: 'flow-pill-emerald bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
-        flow4: { label: 'Flow 4: AI Governance', cls: 'flow-pill-fuchsia bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35' }
+        flow1: { label: '1. Bootstrap', cls: 'flow-pill-amber bg-amber-500/15 text-amber-300 border-amber-500/35' },
+        flow2: { label: '2. Wolfi CI', cls: 'flow-pill-cyan bg-cyan-500/15 text-cyan-300 border-cyan-500/35' },
+        flow3: { label: '3. GitOps & Traffic', cls: 'flow-pill-emerald bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
+        flow4: { label: '4. OpenBao Secrets', cls: 'flow-pill-violet bg-violet-500/15 text-violet-300 border-violet-500/35' },
+        flow5: { label: '5. OTel & Debug UI', cls: 'flow-pill-rose bg-rose-500/15 text-rose-300 border-rose-500/35' },
+        flow6: { label: '6. AI Governance', cls: 'flow-pill-fuchsia bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35' }
       };
 
-      const badges = node.flows.map(f => `
-        <button onclick="setFlow('${f}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${flowNames[f].cls} hover:brightness-110 transition">
-          ${flowNames[f].label}
-        </button>
-      `).join('');
+      const badges = node.flows.length > 0
+        ? node.flows.map(f => `
+          <button onclick="setFlow('${f}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${flowNames[f].cls} hover:brightness-110 transition">
+            ${flowNames[f].label}
+          </button>
+        `).join('')
+        : '<span class="text-[11px] theme-text-muted font-mono">Planned Maintenance Phase</span>';
 
       document.getElementById('inspector-content').innerHTML = `
         <div class="space-y-4">
@@ -1541,35 +1778,45 @@
       selectedNodeId = null;
       renderDiagram();
       document.getElementById('inspector-content').innerHTML = `
-        <div class="space-y-4">
+        <div class="space-y-3.5">
           <div class="theme-inset border rounded-xl p-3.5">
-            <h3 class="text-sm font-bold theme-text-primary mb-1">How Your Kiro Project Works</h3>
+            <h3 class="text-sm font-bold theme-text-primary mb-1">Production Platform Overview</h3>
             <p class="text-xs theme-text-secondary leading-relaxed">
-              This architecture separates <strong class="text-amber-300 accent-amber-title">one-time cluster bootstrap</strong> (Terraform), <strong class="text-cyan-300 accent-cyan-title">local container builds</strong> (Docker + kind), <strong class="text-emerald-300 accent-emerald-title">continuous delivery</strong> (PipeCD Canary), and <strong class="text-fuchsia-300 accent-fuchsia-title">AI guardrails</strong> (Kiro Gangsta Harness).
+              Every pillar runs locally on <strong class="text-amber-300 accent-amber-title">kind</strong> with zero cloud credentials: <strong class="text-cyan-300 accent-cyan-title">Wolfi + apko + werf</strong> supply chain, <strong class="text-emerald-300 accent-emerald-title">PipeCD + NGINX Ingress</strong> GitOps delivery, <strong class="text-violet-300 accent-violet-title">OpenBao + ESO</strong> secrets, and <strong class="text-rose-300 accent-rose-title">OTel + OpenObserve + Gadget + Headlamp</strong> observability.
             </p>
           </div>
 
-          <div class="space-y-2.5">
-            <div class="text-[11px] font-mono uppercase tracking-wider theme-text-muted">4 Key Flows (Click to Simulate)</div>
+          <div class="space-y-2">
+            <div class="text-[11px] font-mono uppercase tracking-wider theme-text-muted">6 Live Workflows (Click to Simulate)</div>
 
-            <div onclick="setFlow('flow1')" class="flow-pill-amber p-3 rounded-xl bg-amber-950/20 border border-amber-500/35 hover:border-amber-400 cursor-pointer transition">
-              <div class="text-xs font-bold text-amber-300 accent-amber-title">Flow 1: Bootstrap (One-Time Setup)</div>
-              <p class="text-[11px] theme-text-secondary mt-1"><code>terraform apply</code> creates <code>netflix-clone</code> namespace + <code>tmdb-api-key</code> &amp; <code>dockerhub-credentials</code> secrets.</p>
+            <div onclick="setFlow('flow1')" class="flow-pill-amber p-2.5 rounded-xl bg-amber-950/20 border border-amber-500/35 hover:border-amber-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-amber-300 accent-amber-title">1. Bootstrap (kind + OpenTofu + Helm)</div>
+              <p class="text-[11px] theme-text-secondary mt-0.5"><code>bootstrap.sh</code> &amp; <code>infra/tofu/envs/dev</code> create cluster, ingress, namespace &amp; platform.</p>
             </div>
 
-            <div onclick="setFlow('flow2')" class="flow-pill-cyan p-3 rounded-xl bg-cyan-950/20 border border-cyan-500/35 hover:border-cyan-400 cursor-pointer transition">
-              <div class="text-xs font-bold text-cyan-300 accent-cyan-title">Flow 2: Image Build (App Code Changes)</div>
-              <p class="text-[11px] theme-text-secondary mt-1"><code>docker build</code> &rarr; <code>kind load docker-image</code> loads into containerd for <code>imagePullPolicy: Never</code>.</p>
+            <div onclick="setFlow('flow2')" class="flow-pill-cyan p-2.5 rounded-xl bg-cyan-950/20 border border-cyan-500/35 hover:border-cyan-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-cyan-300 accent-cyan-title">2. Wolfi Supply Chain &amp; CI</div>
+              <p class="text-[11px] theme-text-secondary mt-0.5"><code>apko</code> SBOM + Wolfi <code>nginx-stable</code> (19.7 MB) pushed as immutable SHA to DockerHub.</p>
             </div>
 
-            <div onclick="setFlow('flow3')" class="flow-pill-emerald p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/35 hover:border-emerald-400 cursor-pointer transition">
-              <div class="text-xs font-bold text-emerald-300 accent-emerald-title">Flow 3: GitOps Deploy (Every Git Push)</div>
-              <p class="text-[11px] theme-text-secondary mt-1">Piped detects changes in <code>overlays/local/</code> &rarr; Canary &rarr; Human Approval (10m) &rarr; Primary &rarr; Clean &rarr; <code>:30080</code>.</p>
+            <div onclick="setFlow('flow3')" class="flow-pill-emerald p-2.5 rounded-xl bg-emerald-950/20 border border-emerald-500/35 hover:border-emerald-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-emerald-300 accent-emerald-title">3. PipeCD GitOps &amp; Ingress Traffic</div>
+              <p class="text-[11px] theme-text-secondary mt-0.5">Canary &rarr; 10m Approval &rarr; Primary &rarr; Clean &rarr; <code>netflix-clone.local:8080</code>.</p>
             </div>
 
-            <div onclick="setFlow('flow4')" class="flow-pill-fuchsia p-3 rounded-xl bg-fuchsia-950/20 border border-fuchsia-500/35 hover:border-fuchsia-400 cursor-pointer transition">
-              <div class="text-xs font-bold text-fuchsia-300 accent-fuchsia-title">Flow 4: AI Governance (Every AI Task)</div>
-              <p class="text-[11px] theme-text-secondary mt-1"><code>gangsta-infra.md</code> enforces Omertà Laws, Response Contracts, and the 6-phase Heist Pipeline.</p>
+            <div onclick="setFlow('flow4')" class="flow-pill-violet p-2.5 rounded-xl bg-violet-950/20 border border-violet-500/35 hover:border-violet-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-violet-300 accent-violet-title">4. OpenBao + ESO Secret Sync</div>
+              <p class="text-[11px] theme-text-secondary mt-0.5">OpenBao KV v2 &rarr; ESO Kubernetes Auth &rarr; <code>entrypoint.sh</code> runtime JS injection.</p>
+            </div>
+
+            <div onclick="setFlow('flow5')" class="flow-pill-rose p-2.5 rounded-xl bg-rose-950/20 border border-rose-500/35 hover:border-rose-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-rose-300 accent-rose-title">5. OTel, OpenObserve, Gadget &amp; Headlamp</div>
+              <p class="text-[11px] theme-text-secondary mt-0.5">JSON stdout logs, kubelet metrics, OTLP traces, eBPF kernel debug, and Web UI.</p>
+            </div>
+
+            <div onclick="setFlow('flow6')" class="flow-pill-fuchsia p-2.5 rounded-xl bg-fuchsia-950/20 border border-fuchsia-500/35 hover:border-fuchsia-400 cursor-pointer transition">
+              <div class="text-xs font-bold text-fuchsia-300 accent-fuchsia-title">6. Kiro AI Governance</div>
+              <p class="text-[11px] theme-text-secondary mt-0.5"><code>gangsta-infra.md</code> Omertà Laws, pre-HCL contracts &amp; DOCX docs.</p>
             </div>
           </div>
         </div>
@@ -1622,7 +1869,7 @@
       const cy = centerY !== null ? centerY : rect.height / 2;
 
       const prevScale = scale;
-      scale = Math.min(1.6, Math.max(0.32, scale + delta));
+      scale = Math.min(1.6, Math.max(0.28, scale + delta));
 
       panX = cx - ((cx - panX) / prevScale) * scale;
       panY = cy - ((cy - panY) / prevScale) * scale;
@@ -1631,12 +1878,12 @@
 
     function fitToScreen() {
       const rect = viewport.getBoundingClientRect();
-      const worldW = 1760;
-      const worldH = 1140;
+      const worldW = 2180;
+      const worldH = 1420;
       const scaleX = (rect.width - 40) / worldW;
       const scaleY = (rect.height - 40) / worldH;
       scale = Math.min(scaleX, scaleY, 1.0);
-      scale = Math.max(0.32, scale);
+      scale = Math.max(0.28, scale);
       panX = (rect.width - worldW * scale) / 2;
       panY = (rect.height - worldH * scale) / 2;
       applyTransform();
@@ -1656,9 +1903,7 @@
       applyTransform();
     });
 
-    window.addEventListener('mouseup', () => {
-      isPanning = false;
-    });
+    window.addEventListener('mouseup', () => { isPanning = false; });
 
     viewport.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -1687,7 +1932,6 @@
 
     window.addEventListener('resize', fitToScreen);
 
-    // Initialize on load
     window.onload = function () {
       const savedTheme = localStorage.getItem('kiro-arch-theme') || 'default';
       setTheme(savedTheme);
