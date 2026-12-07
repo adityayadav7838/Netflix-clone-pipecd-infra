@@ -1,0 +1,53 @@
+# Declarative Wolfi OCI runtime base for Netflix Clone
+# Built daemonlessly with: apko build infra/apko/wolfi-nginx.apko.yaml wolfi-nginx:local wolfi-nginx.tar
+contents:
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  repositories:
+    - https://packages.wolfi.dev/os
+  packages:
+    - wolfi-baselayout
+    - ca-certificates-bundle
+    - nginx-stable
+    - nginx-stable-config
+    - busybox
+
+archs:
+  - x86_64
+
+accounts:
+  groups:
+    - groupname: nginx
+      gid: 101
+  users:
+    - username: nginx
+      uid: 101
+      gid: 101
+  run-as: 0
+
+paths:
+  - path: /usr/share/nginx/html
+    type: directory
+    uid: 101
+    gid: 101
+    permissions: 0o755
+  - path: /var/log/nginx
+    type: directory
+    uid: 101
+    gid: 101
+    permissions: 0o755
+  - path: /var/lib/nginx
+    type: directory
+    uid: 101
+    gid: 101
+    permissions: 0o755
+  - path: /run/nginx
+    type: directory
+    uid: 101
+    gid: 101
+    permissions: 0o755
+
+entrypoint:
+  command: /usr/bin/nginx -g "daemon off;"
+
+work-dir: /usr/share/nginx/html

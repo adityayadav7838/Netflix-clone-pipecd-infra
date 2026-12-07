@@ -1,0 +1,35 @@
+# OpenBao Helm values for kind-pipecd-lab
+# Chart: openbao/openbao (0.30.8 / app v2.7.3)
+# Installed in namespace: openbao (outside PipeCD's watched overlay path)
+
+injector:
+  enabled: false
+
+server:
+  enabled: true
+  standalone:
+    enabled: true
+  dataStorage:
+    enabled: true
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    pathType: Prefix
+    hosts:
+      - host: openbao.localhost
+        paths: []
+      - host: openbao.local
+        paths: []
+
+ui:
+  enabled: true
+  serviceType: ClusterIP
+

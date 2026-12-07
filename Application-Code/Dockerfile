@@ -12,9 +12,7 @@ RUN yarn install --frozen-lockfile
 # Copy application source
 COPY . .
 
-# Build with a placeholder — the real key is injected at runtime via envsubst.
-# VITE_APP_TMDB_V3_API_KEY is intentionally left as the literal placeholder string
-# so entrypoint.sh can substitute it without needing the secret at build time.
+# Build with a placeholder — the real key is injected at runtime via entrypoint.sh.
 ENV VITE_APP_TMDB_V3_API_KEY="__TMDB_V3_API_KEY__"
 ENV VITE_APP_API_ENDPOINT_URL="https://api.themoviedb.org/3"
 
@@ -22,28 +20,23 @@ ENV VITE_APP_API_ENDPOINT_URL="https://api.themoviedb.org/3"
 RUN yarn build && yarn cache clean
 
 
-# ---------- Stage 2: NGINX serve ----------
-FROM nginx:stable-alpine
+# ---------- Stage 2: Wolfi Zero-CVE NGINX Runtime ----------
+# Replaces nginx:stable-alpine with Chainguard Wolfi (matches infra/apko/wolfi-nginx.apko.yaml)
+FROM cgr.dev/chainguard/wolfi-base:latest
 
-# Install gettext for envsubst
-RUN apk add --no-cache gettext
+RUN apk add --no-cache nginx-stable nginx-stable-config busybox
 
-# Set working directory
 WORKDIR /usr/share/nginx/html
 
-# Clean default nginx content
-RUN rm -rf ./*
-
-# Copy built app from builder
+# Copy built SPA bundle and structured JSON NGINX config
 COPY --from=builder /app/dist .
+COPY nginx.conf /etc/nginx/nginx.conf
 
 # Entrypoint: substitute __TMDB_V3_API_KEY__ placeholder with runtime env var,
-# then start nginx. The secret is injected via a Kubernetes Secret, never baked
-# into the image layer.
+# then start nginx in foreground.
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# Expose HTTP port
 EXPOSE 80
 
 ENTRYPOINT ["/entrypoint.sh"]

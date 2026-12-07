@@ -1,0 +1,79 @@
+# OpenTelemetry Collector Helm values for kind-pipecd-lab
+# Chart: open-telemetry/opentelemetry-collector (0.184.1 / app 0.166.0)
+# Installed in namespace: observability (outside PipeCD's watched overlay path)
+
+mode: daemonset
+
+image:
+  repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
+  pullPolicy: IfNotPresent
+
+presets:
+  logsCollection:
+    enabled: true
+    includeCollectorLogs: false
+  kubernetesAttributes:
+    enabled: true
+  kubeletMetrics:
+    enabled: true
+
+extraEnvs:
+  - name: OTLP_AUTH_HEADER
+    valueFrom:
+      secretKeyRef:
+        name: openobserve-auth
+        key: OTLP_AUTH_HEADER
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 384Mi
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+  hosts:
+    - host: otel.localhost
+      paths:
+        - path: /
+          pathType: Prefix
+          port: 4318
+
+config:
+  receivers:
+    kubelet_stats:
+      insecure_skip_verify: true
+    otlp:
+      protocols:
+        http:
+          endpoint: ${env:MY_POD_IP}:4318
+          cors:
+            allowed_origins:
+              - "http://netflix-clone.local:8080"
+              - "http://localhost:8080"
+              - "*"
+
+  exporters:
+    otlp_http/openobserve:
+      endpoint: "http://openobserve-openobserve-standalone.observability.svc.cluster.local:5080/api/default"
+      headers:
+        Authorization: "${env:OTLP_AUTH_HEADER}"
+        stream-name: "default"
+
+  service:
+    pipelines:
+      logs:
+        exporters:
+          - otlp_http/openobserve
+      metrics:
+        exporters:
+          - otlp_http/openobserve
+      traces:
+        exporters:
+          - otlp_http/openobserve

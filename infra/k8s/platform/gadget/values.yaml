@@ -1,0 +1,19 @@
+# Inspektor Gadget Helm values for kind-pipecd-lab
+# Chart: oci://ghcr.io/inspektor-gadget/inspektor-gadget/charts/gadget (0.58.1)
+# Installed in namespace: gadget (outside PipeCD's watched overlay path)
+
+image:
+  pullPolicy: IfNotPresent
+
+config:
+  containerdSocketPath: "/run/containerd/containerd.sock"
+  daemonLogLevel: "info"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+

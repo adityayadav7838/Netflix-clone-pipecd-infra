@@ -1,0 +1,7 @@
+project: netflix-clone
+configVersion: 1
+---
+image: netflix-clone
+dockerfile: Application-Code/Dockerfile
+context: Application-Code
+

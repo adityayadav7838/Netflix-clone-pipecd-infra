@@ -1,4 +1,4 @@
-name: CI — Build and Push Netflix Clone Image
+name: CI — Build, SBOM and Push Wolfi Netflix Clone Image
 
 on:
   push:
@@ -6,13 +6,14 @@ on:
       - main
     paths:
       - 'Application-Code/**'
+      - 'infra/apko/**'
 
 permissions:
   contents: write
 
 jobs:
   build-and-push:
-    name: Build and Push Docker Image
+    name: Build Wolfi Image, Generate SBOM, and Push
     runs-on: ubuntu-24.04
 
     steps:
@@ -23,6 +24,20 @@ jobs:
         id: vars
         run: echo "sha=$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
 
+      - name: Install apko and generate Wolfi base SBOM
+        uses: chainguard-dev/setup-apko@v1
+
+      - name: Build Wolfi NGINX runtime SBOM with apko
+        run: |
+          mkdir -p sbom-out
+          apko build infra/apko/wolfi-nginx.apko.yaml wolfi-nginx:ci /tmp/wolfi-nginx.tar --sbom-path sbom-out
+
+      - name: Upload SPDX SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wolfi-nginx-sbom-${{ steps.vars.outputs.sha }}
+          path: sbom-out/*.spdx.json
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -32,19 +47,19 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push image
+      - name: Build and push Wolfi image with immutable SHA tag
         uses: docker/build-push-action@v6
         with:
           context: Application-Code
           file: Application-Code/Dockerfile
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/netflix-clone:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/netflix-clone:${{ steps.vars.outputs.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/netflix-clone:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Update kustomization image tag
+      - name: Update kustomization with immutable Git SHA tag
         run: |
           sed -i "s|newTag:.*|newTag: ${{ steps.vars.outputs.sha }}|" infra/k8s/overlays/local/kustomization.yaml
           sed -i "s|newName:.*|newName: ${{ secrets.DOCKERHUB_USERNAME }}/netflix-clone|" infra/k8s/overlays/local/kustomization.yaml

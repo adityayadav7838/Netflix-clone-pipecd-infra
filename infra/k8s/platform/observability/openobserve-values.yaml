@@ -1,0 +1,44 @@
+# OpenObserve Standalone Helm values for kind-pipecd-lab
+# Chart: openobserve/openobserve-standalone (1.1.10 / app v1.1.2)
+# Installed in namespace: observability (outside PipeCD's watched overlay path)
+
+persistence:
+  enabled: true
+  size: 2Gi
+
+auth:
+  # Credentials synced from OpenBao via External Secrets Operator (Secret: openobserve-auth)
+  existingRootUserSecret:
+    name: "openobserve-auth"
+    emailKey: "ZO_ROOT_USER_EMAIL"
+    passwordKey: "ZO_ROOT_USER_PASSWORD"
+
+config:
+  ZO_LOCAL_MODE: "true"
+  ZO_LOCAL_MODE_STORAGE: "disk"
+  ZO_UI_ENABLED: "true"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 192Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+  hosts:
+    - host: openobserve.localhost
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: openobserve.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+

@@ -1,0 +1,15 @@
+# External Secrets Operator (ESO) Helm values for kind-pipecd-lab
+# Chart: external-secrets/external-secrets (2.15.0)
+# Installed in namespace: external-secrets (outside PipeCD's watched overlay path)
+
+installCRDs: true
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 192Mi
+
