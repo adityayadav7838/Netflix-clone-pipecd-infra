@@ -7,6 +7,8 @@ on:
     paths:
       - 'Application-Code/**'
       - 'infra/apko/**'
+      - '.github/workflows/ci.yaml'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,8 +26,12 @@ jobs:
         id: vars
         run: echo "sha=$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
 
-      - name: Install apko and generate Wolfi base SBOM
-        uses: chainguard-dev/setup-apko@v1
+      - name: Install apko v1.5.8
+        run: |
+          curl -fsSL -o /tmp/apko.tar.gz https://github.com/chainguard-dev/apko/releases/download/v1.5.8/apko_1.5.8_linux_amd64.tar.gz
+          tar -xzf /tmp/apko.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/apko_1.5.8_linux_amd64/apko /usr/local/bin/apko
+          apko version
 
       - name: Build Wolfi NGINX runtime SBOM with apko
         run: |
