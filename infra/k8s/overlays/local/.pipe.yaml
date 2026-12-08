@@ -12,5 +12,10 @@ spec:
       - name: K8S_CANARY_ROLLOUT
         with:
           replicas: 1
+      - name: WAIT_APPROVAL
+        with:
+          approvers:
+            - hello-pipecd
+          minApproverNum: 1
       - name: K8S_PRIMARY_ROLLOUT
       - name: K8S_CANARY_CLEAN
